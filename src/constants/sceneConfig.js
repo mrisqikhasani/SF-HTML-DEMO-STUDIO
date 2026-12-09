@@ -1,0 +1,284 @@
+import { SLDS_ICONS } from './sldsIcons.js';
+
+export const OPPORTUNITY_STAGES = [
+  'Discovery',
+  'Qualification',
+  'Sample & Mockup',
+  'Proposal/Quote',
+  'Negotiation',
+  'Closed'
+];
+
+export const CUSTOM_ICON_COLORS = [
+  { label: 'Teal', value: '#06a59a' },
+  { label: 'Blue', value: '#0176d3' },
+  { label: 'Indigo', value: '#5867e8' },
+  { label: 'Purple', value: '#9602c7' },
+  { label: 'Orange', value: '#ff5d2d' },
+  { label: 'Green', value: '#2e844a' },
+  { label: 'Pink', value: '#e3066a' }
+];
+
+export const PAGE_CATALOG = [
+  { group: 'Standard Salesforce', types: ['home', 'account', 'contact', 'opportunity', 'approval'] },
+  { group: 'Lists & Navigation', types: ['listview', 'applauncher', 'custom'] },
+  { group: 'Media & External Mockup', types: ['image'] }
+];
+
+export const DEFAULT_PRESENTER = {
+  sessionInfo: 'Sales Experience Session · Sales Cloud · Agentforce',
+  title: 'B2B Sales Journey',
+  subtitle: 'PT PLN Icon Plus · dari key account sampai closed deal'
+};
+
+export const DEFAULT_RECORD_TABS = {
+  account: [
+    {
+      id: 'rel-contacts',
+      label: 'Related',
+      sectionTitle: 'Related Contacts & Opportunities',
+      items: [
+        { title: 'Mr. Rangga Aditya', meta: 'Head of Project Support • 081766554433', value: 'Primary PIC' },
+        { title: '*Pengadaan 500 Pcs Waist Bag PLN Icon Plus', meta: 'Proposal/Quote • Close 12/15/2026', value: 'IDR 109,300,000.00' }
+      ]
+    },
+    {
+      id: 'tab-sales',
+      label: 'Sales',
+      sectionTitle: 'Sales Pipeline & Quotes',
+      items: [
+        { title: 'Q-2026-0198 — Waist Bag Cordura 500 Pcs', meta: 'Quote • Status: Presented', value: 'IDR 109,300,000.00' },
+        { title: 'Annual B2B Volume Agreement', meta: 'Contract • Active', value: 'Gold Tier (12%)' }
+      ]
+    },
+    {
+      id: 'tab-service',
+      label: 'Service',
+      sectionTitle: 'Support Cases & SLA',
+      items: [
+        { title: 'CASE-00412 — Request Revisi Bordir Logo', meta: 'Priority: Medium • Owner: CS Team', value: 'In Progress' },
+        { title: 'CASE-00389 — Pengiriman Sampel Fisik HSE', meta: 'Priority: High • Closed Yesterday', value: 'Closed' }
+      ]
+    }
+  ],
+  contact: [
+    {
+      id: 'tab-related',
+      label: 'Related',
+      sectionTitle: 'Related Campaigns & Notes',
+      items: [
+        { title: 'B2B Energy & Utilities Roadshow 2026', meta: 'Campaign Member • Responded', value: 'Attended' }
+      ]
+    },
+    {
+      id: 'tab-sales',
+      label: 'Sales',
+      sectionTitle: 'Active Deals',
+      items: [
+        { title: '*Pengadaan 500 Pcs Waist Bag PLN Icon Plus', meta: 'Role: Decision Maker', value: 'IDR 109,300,000.00' }
+      ]
+    },
+    {
+      id: 'tab-service',
+      label: 'Service',
+      sectionTitle: 'Contact Cases',
+      items: [
+        { title: 'CASE-00412 — Konfirmasi Jadwal Sample Review', meta: 'Opened 2 days ago', value: 'Open' }
+      ]
+    }
+  ],
+  opportunity: [
+    {
+      id: 'tab-related',
+      label: 'Related',
+      sectionTitle: 'Contact Roles',
+      items: [
+        { title: 'Mr. Rangga Aditya', meta: 'Head of Project Support • Primary', value: 'Decision Maker' }
+      ]
+    },
+    {
+      id: 'tab-products',
+      label: 'Products',
+      sectionTitle: 'Opportunity Products (Line Items)',
+      items: [
+        { title: 'Waist Bag Teknisi Cordura Waterproof', meta: 'Qty: 500 Pcs • Unit: IDR 195,000', value: 'IDR 97,500,000.00' },
+        { title: 'Custom Bordir Logo PLN Icon Plus', meta: 'Qty: 500 Pcs • Unit: IDR 23,600', value: 'IDR 11,800,000.00' }
+      ]
+    },
+    {
+      id: 'tab-quotes',
+      label: 'Quotes',
+      sectionTitle: 'Quotes',
+      items: [
+        { title: 'Q-2026-0198 — Final Proposal', meta: 'Synced • Valid until 12/31/2026', value: 'IDR 109,300,000.00' }
+      ]
+    }
+  ],
+  custom: [
+    {
+      id: 'tab-related',
+      label: 'Related',
+      sectionTitle: 'Related Records',
+      items: [
+        { title: 'Attachment — Berita Acara Survey.pdf', meta: 'File • Uploaded Today', value: '1.4 MB' }
+      ]
+    }
+  ]
+};
+
+export const DEFAULT_LAUNCHER_APPS = [
+  { id: 'app-sales', name: 'Sales', description: 'Manage leads, accounts, contacts, and opportunities', color: '#0176d3', targetStepIdx: 0 },
+  { id: 'app-service', name: 'Service', description: 'Case management, omnichannel support, & SLAs', color: '#9602c7', targetStepIdx: 1 },
+  { id: 'app-marketing', name: 'Marketing', description: 'Campaigns, journeys, & lead nurturing', color: '#ff5d2d', targetStepIdx: 2 },
+  { id: 'app-commerce', name: 'B2B Commerce', description: 'B2B storefront, orders, & custom quotes', color: '#06a59a', targetStepIdx: 3 }
+];
+
+export const DEFAULT_SEARCH_ITEMS = [
+  { id: 'sr-1', objectType: 'account', label: '*PT PLN Icon Plus', subtitle: 'Account • EGR-ACC-0004 • Telecommunications', targetStepIdx: 1 },
+  { id: 'sr-2', objectType: 'contact', label: 'Mr. Rangga Aditya', subtitle: 'Contact • Head of Project Support • *PT PLN Icon Plus', targetStepIdx: 2 },
+  { id: 'sr-3', objectType: 'opportunity', label: '*Pengadaan 500 Pcs Waist Bag PLN Icon Plus', subtitle: 'Opportunity • Proposal/Quote • IDR 109,300,000.00', targetStepIdx: 3 }
+];
+
+export const DEFAULT_NOTIFICATIONS = [
+  {
+    id: 'notif-1',
+    type: 'approval',
+    title: 'Approval Request: Discount 15% — PT PLN Icon Plus',
+    body: 'Aurel Stevani is requesting approval for *Pengadaan 500 Pcs Waist Bag PLN Icon Plus.',
+    time: '2 minutes ago',
+    unread: true,
+    targetStepIdx: 3
+  }
+];
+
+export const SCENE_META = {
+  home: {
+    label: 'Home Workspace',
+    shortLabel: 'Home',
+    description: "Dashboard ringkasan, Key Accounts, & Today's Tasks",
+    color: '#0176d3',
+    navTab: 'Home',
+    icon: SLDS_ICONS.home
+  },
+  account: {
+    label: 'Account Page',
+    shortLabel: 'Account',
+    description: 'Profil perusahaan, detail B2B, & Activity Timeline',
+    color: '#5867e8',
+    navTab: 'Accounts',
+    icon: SLDS_ICONS.account
+  },
+  contact: {
+    label: 'Contact Page',
+    shortLabel: 'Contact',
+    description: 'Profil PIC/Contact & daftar Related Opportunities',
+    color: '#9602c7',
+    navTab: 'Contacts',
+    icon: SLDS_ICONS.contact
+  },
+  opportunity: {
+    label: 'Opportunity Page',
+    shortLabel: 'Opportunity',
+    description: 'Sales Path tahapan deal, nominal, & detail order',
+    color: '#ff5d2d',
+    navTab: 'Opportunities',
+    icon: SLDS_ICONS.opportunity
+  },
+  custom: {
+    label: 'Custom Object',
+    shortLabel: 'Custom',
+    description: 'Halaman Record umum untuk Custom Object + tambah field bebas',
+    color: '#06a59a',
+    navTab: 'Custom',
+    icon: SLDS_ICONS.custom
+  },
+  listview: {
+    label: 'List View',
+    shortLabel: 'List View',
+    description: 'Tabel daftar record bergaya Salesforce List View (editable rows & columns)',
+    color: '#0b5cab',
+    navTab: 'Accounts',
+    icon: SLDS_ICONS.listview
+  },
+  image: {
+    label: 'Image / Mockup',
+    shortLabel: 'Mockup',
+    description: 'Upload screenshot, diagram, atau mockup + pasang hotspot interaktif di atasnya',
+    color: '#e3066a',
+    navTab: 'Home',
+    icon: SLDS_ICONS.image
+  },
+  applauncher: {
+    label: 'App Launcher (9-Dots)',
+    shortLabel: 'App Launcher',
+    description: 'Modal 9-Dots Waffle dengan pencarian & kartu aplikasi (Sales, Service, Commerce)',
+    color: '#032d60',
+    navTab: 'Home',
+    icon: SLDS_ICONS.applauncher
+  },
+  approval: {
+    label: 'Approval Request',
+    shortLabel: 'Approval',
+    description: 'Halaman Approval Request khas Salesforce (Approve, Reject, Comments, & History)',
+    color: '#50cc7a',
+    navTab: 'Home',
+    icon: SLDS_ICONS.approval
+  }
+};
+
+export const COMPONENT_TEMPLATES = {
+  salesPath: {
+    kind: 'salesPath',
+    label: 'Sales Path (Stage)',
+    description: 'Bar tahapan chevron bergaya Salesforce Lightning + tombol Mark Complete',
+    defaultSlot: 'top',
+    title: '',
+    stages: ['Discovery', 'Qualification', 'Proposal/Quote', 'Negotiation', 'Closed'],
+    currentStage: 'Proposal/Quote',
+    buttonLabel: 'Mark Stage as Complete'
+  },
+  activityTimeline: {
+    kind: 'activityTimeline',
+    label: 'Activity Timeline',
+    description: 'Activity & Chatter bergaya SLDS Plus (split-pill actions, filters, grouped timeline)',
+    defaultSlot: 'sidebar',
+    title: 'Activity',
+    items: [
+      {
+        group: 'upcoming',
+        badgeType: 'task',
+        title: 'Send Letter',
+        date: 'Oct 28',
+        subtitle: 'You have an upcoming task with Rangga Aditya'
+      },
+      {
+        group: 'past',
+        badgeType: 'email',
+        title: 'Follow-up Proposal & Pricing — PT PLN Icon Plus',
+        date: '10:27 AM | Yesterday',
+        subtitle: 'aurel.stevani@company.co.id sent an email to rangga.aditya@plne.co.id'
+      },
+      {
+        group: 'past',
+        badgeType: 'call',
+        title: 'Discovery Call dengan Tim Procurement',
+        date: '2 days ago',
+        subtitle: 'Logged a call with Rangga Aditya'
+      }
+    ]
+  },
+  customHtml: {
+    kind: 'customHtml',
+    label: 'Custom HTML',
+    description: 'Embed blok HTML/CSS bebas (banner, KPI, tabel, widget)',
+    defaultSlot: 'main',
+    title: 'Custom HTML Block',
+    html: `<div style="padding:14px; border-radius:10px; background:linear-gradient(135deg,#eef4ff 0%,#ffffff 100%); border:1px solid #c5dbf7;">
+  <div style="font-size:12px; font-weight:700; color:#0176d3; text-transform:uppercase; letter-spacing:0.5px;">Custom Widget</div>
+  <div style="font-size:16px; font-weight:700; color:#03234d; margin-top:4px;">Approval Readiness: 92%</div>
+  <p style="font-size:12px; color:#475569; margin-top:6px; line-height:1.5;">
+    Anda dapat mengubah kode HTML ini di tab <b>Components</b> untuk membuat tampilan custom sesuai kebutuhan demo.
+  </p>
+</div>`
+  }
+};
