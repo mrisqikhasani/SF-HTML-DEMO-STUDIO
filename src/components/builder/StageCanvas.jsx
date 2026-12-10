@@ -23,6 +23,7 @@ export default function StageCanvas({
   launcherApps,
   launcherModalOpen,
   launcherQuery,
+  launcherModalApproval,
   onCloseLauncher,
   onLauncherQueryChange,
   searchItems,
@@ -36,6 +37,10 @@ export default function StageCanvas({
   onMarkAllNotificationsRead,
   onClickNotification,
   onApprovalCommentChange,
+  approvalModal = null,
+  onApprovalModalCommentChange,
+  onCloseApprovalModal,
+  onConfirmApprovalModal,
   onSelectStep,
   onAddHotspot,
   onStageClick,
@@ -150,9 +155,8 @@ export default function StageCanvas({
             onDragOver={onStageDragOver}
             onDragLeave={onStageDragLeave}
             onDrop={onStageDrop}
-            className={`builder-stage-frame relative rounded-xl overflow-hidden bg-[#f3f3f3] transition ${
-              isDragOverStage ? 'ring-4 ring-[#0176d3]/40' : ''
-            }`}
+            className={`builder-stage-frame relative rounded-xl overflow-hidden bg-[#f3f3f3] transition ${isDragOverStage ? 'ring-4 ring-[#0176d3]/40' : ''
+              }`}
           >
             <div
               className={`sf-stage min-h-[600px] relative ${isFullImage ? 'pb-0' : 'pb-6'}`}
@@ -287,6 +291,63 @@ export default function StageCanvas({
                 </div>
               )}
 
+              {/* Live Salesforce Approval Modal (Submit for Approval / Approve / Reject) */}
+              {approvalModal && (
+                <div
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (e.target === e.currentTarget) onCloseApprovalModal();
+                  }}
+                  className="absolute inset-0 bg-[#03234d]/48 z-[160] flex items-center justify-center p-6"
+                >
+                  <div className="sf-modal-shell">
+                    <button
+                      type="button"
+                      onClick={onCloseApprovalModal}
+                      title="Close"
+                      className="sf-modal-close-fab"
+                    >
+                      &times;
+                    </button>
+                    <div className="sf-modal-header">
+                      <div className="sf-modal-title">{approvalModal.title}</div>
+                    </div>
+                    <div className="sf-modal-body">
+                      <label className="sf-modal-label">Comments</label>
+                      <textarea
+                        autoFocus
+                        value={approvalModal.comment}
+                        onChange={(e) => onApprovalModalCommentChange(e.target.value)}
+                        placeholder={
+                          approvalModal.mode === 'submit'
+                            ? 'Tulis alasan pengajuan approval...'
+                            : 'Tulis komentar persetujuan / penolakan...'
+                        }
+                        className="sf-modal-textarea"
+                      />
+                    </div>
+                    <div className="sf-modal-footer">
+                      <button
+                        type="button"
+                        onClick={onCloseApprovalModal}
+                        className="sf-modal-btn-cancel"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onConfirmApprovalModal}
+                        className={`sf-modal-btn-submit ${
+                          approvalModal.mode === 'reject' ? 'is-reject' : ''
+                        }`}
+                      >
+                        {approvalModal.submitLabel}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Live 9-Dots App Launcher Modal */}
               {launcherModalOpen && (
                 <div
@@ -298,6 +359,88 @@ export default function StageCanvas({
                   <div className="w-[700px] max-w-full bg-white rounded-xl border border-[#d8dde6] shadow-2xl overflow-hidden">
                     <div className="px-4 py-3 border-b border-[#e5e5e5] flex items-center justify-between">
                       <span className="text-base font-semibold text-[#03234d]">App Launcher</span>
+                      <button
+                        type="button"
+                        onClick={onCloseLauncher}
+                        className="w-7 h-7 rounded-md border border-[#d8dde6] hover:bg-slate-100 text-[#5c5c5c] cursor-pointer"
+                      >
+                        &times;
+                      </button>
+                    </div>
+                    <div className="p-4">
+                      <div className="flex items-center gap-2 border border-[#747474] rounded-md px-3 h-9 mb-4 bg-white">
+                        <span dangerouslySetInnerHTML={{ __html: SLDS_ICONS.search }} />
+                        <input
+                          type="text"
+                          autoFocus
+                          value={launcherQuery}
+                          onChange={(e) => onLauncherQueryChange(e.target.value)}
+                          placeholder="Search apps and items..."
+                          className="flex-1 text-xs outline-none text-[#181818]"
+                        />
+                      </div>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#5c5c5c] mb-2.5">
+                        All Apps
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        {launcherApps
+                          .filter((a) => {
+                            const q = launcherQuery.trim().toLowerCase();
+                            return (
+                              !q ||
+                              (a.name || '').toLowerCase().includes(q) ||
+                              (a.description || '').toLowerCase().includes(q)
+                            );
+                          })
+                          .map((app) => {
+                            const target = clamp(
+                              Number(app.targetStepIdx) || 0,
+                              0,
+                              steps.length - 1
+                            );
+                            return (
+                              <div
+                                key={app.id}
+                                onClick={() => {
+                                  onSelectStep(target);
+                                  onCloseLauncher();
+                                }}
+                                className="flex items-start gap-3 p-3 rounded-lg border border-[#d8dde6] hover:border-[#0176d3] hover:bg-[#f4f9ff] cursor-pointer transition"
+                              >
+                                <div
+                                  className="w-10 h-10 rounded-lg text-white font-bold text-sm flex items-center justify-center shrink-0"
+                                  style={{ backgroundColor: app.color || '#0176d3' }}
+                                >
+                                  {(app.name || 'AP').slice(0, 2).toUpperCase()}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-xs font-bold text-[#0176d3] truncate">
+                                    {app.name}
+                                  </div>
+                                  <div className="text-[11px] text-[#5c5c5c] leading-snug mt-0.5">
+                                    {app.description}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Launcher Modal submit approval */}
+              {launcherModalApproval && (
+                <div
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) onCloseLauncher();
+                  }}
+                  className="absolute inset-0 bg-[#03234d]/45 z-[150] flex items-start justify-center pt-10 px-4"
+                >
+                  <div className="w-[700px] max-w-full bg-white rounded-xl border border-[#d8dde6] shadow-2xl overflow-hidden">
+                    <div className="px-4 py-3 border-b border-[#e5e5e5] flex items-center justify-between">
+                      <span className="text-base font-semibold text-[#03234d] text-center">Submit for Approval</span>
                       <button
                         type="button"
                         onClick={onCloseLauncher}
@@ -411,18 +554,16 @@ export default function StageCanvas({
                         if (isPlayMode) onSelectStep(targetIdx);
                         else onSelectHotspot(hs.id);
                       }}
-                      className={`canvas-hotspot-pin group ${
-                        isPlayMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
-                      }`}
+                      className={`canvas-hotspot-pin group ${isPlayMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
+                        }`}
                     >
                       <div
-                        className={`absolute left-1/2 bottom-[calc(100%+8px)] -translate-x-1/2 px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap shadow-md pointer-events-none transition ${
-                          isPlayMode
+                        className={`absolute left-1/2 bottom-[calc(100%+8px)] -translate-x-1/2 px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap shadow-md pointer-events-none transition ${isPlayMode
                             ? 'bg-[#03234d] text-white opacity-0 group-hover:opacity-95'
                             : isHsSelected
                               ? 'bg-[#0176d3] text-white opacity-100'
                               : 'bg-[#03234d] text-white opacity-85 group-hover:opacity-100'
-                        }`}
+                          }`}
                       >
                         {hs.label || `Go to Step ${targetIdx + 1}`}
                         {!isPlayMode && (
@@ -434,9 +575,8 @@ export default function StageCanvas({
 
                       {isBox ? (
                         <div
-                          className={`canvas-hotspot-box ${
-                            isHsSelected ? 'ring-2 ring-offset-1 ring-[#0176d3]' : ''
-                          }`}
+                          className={`canvas-hotspot-box ${isHsSelected ? 'ring-2 ring-offset-1 ring-[#0176d3]' : ''
+                            }`}
                         >
                           {!isPlayMode && <span className="canvas-hotspot-badge">{hIdx + 1}</span>}
                           {!isPlayMode && (
@@ -451,9 +591,8 @@ export default function StageCanvas({
                         </div>
                       ) : (
                         <div
-                          className={`canvas-hotspot-beacon ${
-                            isHsSelected ? 'ring-4 ring-[#0176d3]/35 scale-110' : ''
-                          }`}
+                          className={`canvas-hotspot-beacon ${isHsSelected ? 'ring-4 ring-[#0176d3]/35 scale-110' : ''
+                            }`}
                         >
                           {hIdx + 1}
                         </div>

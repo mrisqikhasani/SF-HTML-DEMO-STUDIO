@@ -23,6 +23,7 @@ export function renderSalesforceHeaderHTML(
     : `onclick="toggleNotifications(event)" title="Notifications"`;
   const tabs = [
     { id: 'Home', label: 'Home' },
+    { id: 'Leads', label: 'Leads ▾' },
     { id: 'Accounts', label: 'Accounts ▾' },
     { id: 'Contacts', label: 'Contacts ▾' },
     { id: 'Opportunities', label: 'Opportunities ▾' },
@@ -144,9 +145,14 @@ export function renderRecordActionButtons(actionButtons, fallbackButtons, isPrev
     .map((b) => {
       const safeLabel = escapeHtml(b.label);
       const cls = b.variant === 'brand' ? 'slds-btn slds-btn-brand' : 'slds-btn';
-      const attr = isPreview
-        ? `data-record-action="${safeLabel}"`
-        : `onclick="showToast('${safeLabel.replace(/'/g, "\\'")}')"`;
+      const isSubmitApproval = String(b.label).toLowerCase().includes('submit for approval');
+      const attr = isSubmitApproval
+        ? isPreview
+          ? `data-open-submit-approval="action-btn"`
+          : `onclick="openApprovalModal('submit', currentStep - 1, 'action-btn')"`
+        : isPreview
+          ? `data-record-action="${safeLabel}"`
+          : `onclick="showToast('${safeLabel.replace(/'/g, "\\'")}')"`;
       return `<button type="button" class="${cls}" ${attr}>${safeLabel}</button>`;
     })
     .join('');

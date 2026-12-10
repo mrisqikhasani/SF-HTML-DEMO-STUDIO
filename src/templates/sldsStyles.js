@@ -264,5 +264,72 @@ export function getSldsStyles(scope = '') {
     ${s}.approval-history-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     ${s}.approval-history-table th { text-align: left; padding: 8px 12px; background: #fafaf9; border-bottom: 1px solid #e5e5e5; color: #5c5c5c; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
     ${s}.approval-history-table td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; color: #181818; vertical-align: top; }
+
+    /* Salesforce SLDS Plus Approval Modal (Submit / Approve / Reject) */
+    ${s}.sf-modal-backdrop { position: fixed; inset: 0; background: rgba(3, 35, 77, 0.48); display: none; align-items: center; justify-content: center; z-index: 10005; padding: 24px; }
+    ${s}.sf-modal-backdrop.open { display: flex; }
+    ${s}.sf-modal-shell { position: relative; width: 640px; max-width: 100%; background: #fff; border-radius: 14px; box-shadow: 0 20px 54px rgba(3, 35, 77, 0.34); overflow: visible; animation: sfModalPop 0.16s ease-out; }
+    @keyframes sfModalPop { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    ${s}.sf-modal-close-fab { position: absolute; top: -38px; right: 0; width: 32px; height: 32px; border-radius: 999px; border: 1px solid #d8dde6; background: #fff; color: #0b5cab; font-size: 18px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.18); transition: background 0.15s; }
+    ${s}.sf-modal-close-fab:hover { background: #edf4ff; }
+    ${s}.sf-modal-header { padding: 18px 24px 16px; border-bottom: 1px solid #e5e5e5; text-align: center; }
+    ${s}.sf-modal-title { font-size: 20px; font-weight: 500; color: #03234d; line-height: 1.25; }
+    ${s}.sf-modal-body { padding: 20px 28px 22px; }
+    ${s}.sf-modal-label { display: block; font-size: 12.5px; font-weight: 600; color: #2e2e2e; margin-bottom: 6px; }
+    ${s}.sf-modal-textarea { width: 100%; min-height: 210px; border: 1px solid #747474; border-radius: 8px; padding: 12px 14px; font-family: inherit; font-size: 13px; color: #181818; resize: vertical; outline: none; line-height: 1.5; }
+    ${s}.sf-modal-textarea:focus { border-color: #0176d3; box-shadow: 0 0 0 2px rgba(1,118,211,0.18); }
+    ${s}.sf-modal-footer { padding: 14px 28px 18px; border-top: 1px solid #e5e5e5; display: flex; align-items: center; justify-content: flex-end; gap: 10px; background: #fafaf9; border-radius: 0 0 14px 14px; }
+    ${s}.sf-modal-btn-cancel { height: 34px; padding: 0 18px; border-radius: 999px; border: 1px solid #747474; background: #fff; color: #0250d9; font-size: 13px; font-weight: 600; cursor: pointer; }
+    ${s}.sf-modal-btn-cancel:hover { background: #f3f3f3; }
+    ${s}.sf-modal-btn-submit { height: 34px; padding: 0 20px; border-radius: 999px; border: 1px solid #0250d9; background: #0250d9; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    ${s}.sf-modal-btn-submit:hover { background: #0144b5; }
+    ${s}.sf-modal-btn-submit.is-reject { background: #ba0517; border-color: #ba0517; }
+    ${s}.sf-modal-btn-submit.is-reject:hover { background: #8e030f; }
+
+    /* Submit for Approval Component Card */
+    ${s}.sf-submit-approval-card { padding: 0; overflow: hidden; }
+    ${s}.sf-submit-approval-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #e5e5e5; background: #fafaf9; }
+    ${s}.sf-submit-approval-body { padding: 14px 16px; font-size: 12px; color: #5c5c5c; }
+
+    /* Home Today's Tasks & Events (Exact SLDS Plus) */
+    ${s}.sf-home-grid { display: grid; grid-template-columns: 2.15fr 1fr; gap: 16px; align-items: start; }
+    ${s}.sf-home-tabs { display: flex; gap: 20px; border-bottom: 1px solid #e5e5e5; margin: -4px 0 14px; }
+    ${s}.sf-home-tab { padding: 8px 2px 10px; font-size: 13px; font-weight: 700; color: #5c5c5c; border-bottom: 2.5px solid transparent; cursor: pointer; }
+    ${s}.sf-home-tab.active { color: #0250d9; border-bottom-color: #0250d9; }
+    ${s}.sf-home-subcard { border: 1px solid #d8dde6; border-radius: 12px; background: #fff; overflow: hidden; margin-bottom: 14px; }
+    ${s}.sf-home-subcard:last-child { margin-bottom: 0; }
+    ${s}.sf-home-subcard-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; }
+    ${s}.sf-home-subcard-title { font-size: 16px; font-weight: 500; color: #03234d; }
+    ${s}.sf-home-drop-circle { width: 28px; height: 28px; border-radius: 999px; border: 1px solid #747474; background: #fff; color: #0250d9; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; cursor: pointer; }
+    ${s}.sf-home-task-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 16px 14px; }
+    ${s}.sf-home-task-check { width: 16px; height: 16px; border: 1.5px solid #747474; border-radius: 4px; background: #fff; flex-shrink: 0; margin-top: 2px; }
+    ${s}.sf-home-task-link { color: #0250d9; font-size: 12.5px; text-decoration: none; border-bottom: 1px dotted #0250d9; cursor: pointer; }
+    ${s}.sf-home-task-link:hover { border-bottom-style: solid; }
+    ${s}.sf-home-subcard-foot { border-top: 1px solid #e5e5e5; padding: 10px 16px; display: flex; justify-content: center; }
+    ${s}.sf-home-pill-btn { height: 28px; padding: 0 16px; border-radius: 999px; border: 1px solid #747474; background: #fff; color: #0250d9; font-size: 12px; font-weight: 600; cursor: pointer; }
+    ${s}.sf-home-pill-btn:hover { background: #edf4ff; }
+
+    /* Embedded Salesforce Dashboard */
+    ${s}.sf-dash-wrap { border: 1px solid #e5e5e5; border-radius: 10px; background: #fafaf9; padding: 14px; }
+    ${s}.sf-dash-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    ${s}.sf-dash-pill-group { display: inline-flex; border: 1px solid #969492; border-radius: 999px; overflow: hidden; background: #fff; }
+    ${s}.sf-dash-pill-group button { height: 28px; padding: 0 12px; border: none; border-right: 1px solid #d8dde6; background: #fff; color: #0250d9; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    ${s}.sf-dash-pill-group button:last-child { border-right: none; padding: 0 10px; }
+    ${s}.sf-dash-pill-group button:hover { background: #edf4ff; }
+    ${s}.sf-dash-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    ${s}.sf-dash-widget { background: #fff; border: 1px solid #d8dde6; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 215px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    ${s}.sf-dash-w-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    ${s}.sf-dash-w-title { font-size: 12.5px; font-weight: 600; color: #03234d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    ${s}.sf-dash-w-tools { font-size: 11px; color: #0250d9; display: flex; gap: 6px; opacity: 0.75; }
+    ${s}.sf-dash-w-body { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    ${s}.sf-dash-w-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding-top: 6px; border-top: 1px solid #f3f3f3; font-size: 10px; color: #5c5c5c; }
+    ${s}.sf-dash-report-link { color: #0250d9; font-size: 10.5px; font-weight: 600; text-decoration: none; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    ${s}.sf-dash-report-link:hover { text-decoration: underline; }
+
+    /* Salesforce Report Page */
+    ${s}.sf-report-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 14px 20px; border-top: 1px solid #ecebea; margin-top: 12px; }
+    ${s}.sf-report-kpi-label { font-size: 11px; color: #5c5c5c; font-weight: 600; }
+    ${s}.sf-report-kpi-val { font-size: 18px; font-weight: 700; color: #03234d; margin-top: 2px; }
+    ${s}.sf-report-chart-box { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; min-height: 190px; }
   `;
 }

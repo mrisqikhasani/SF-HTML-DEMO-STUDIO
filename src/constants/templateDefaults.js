@@ -1,28 +1,26 @@
+import { DEFAULT_DASHBOARD_WIDGETS } from './sceneConfig.js';
+
 export const TEMPLATE_DEFAULTS = {
   home: {
     type: 'home',
     navTab: 'Home',
-    caption: 'Buka Key Account dari Home',
+    caption: 'Buka Sales Rep Dashboard & Today\'s Tasks di Home',
     chapter: 'UC1 · B2B Sales Journey',
-    chapterMeta: 'Aurel · Sales Executive',
-    say: 'Setiap pagi Aurel membuka Home dan langsung melihat key account prioritas beserta target pipeline kuartal ini.',
-    doItems: 'Tunjuk badge Q4 Pipeline Target.\nKlik "*PT PLN Icon Plus" di tabel Key Accounts.',
+    chapterMeta: 'Arif · Sales Executive',
+    say: 'Setiap pagi Sales Rep membuka halaman Home untuk melihat dashboard performa, pipeline, serta Today\'s Tasks dalam satu layar.',
+    doItems: 'Tunjuk Sales Rep Simple Dashboard.\nKlik "View Report" di salah satu widget untuk membuka detail Report.',
     hotspots: [],
     data: {
-      greeting: 'Good Morning, Aurel Stevani',
-      workspaceTitle: 'Sales Executive Workspace — B2B Corporate',
-      targetBadge: 'Q4 Pipeline Target: IDR 1.50B',
-      tableTitle: 'Key Accounts (BUMN & Energy Sector)',
-      hotspotAccountName: '*PT PLN Icon Plus',
-      accountNumber: 'EGR-ACC-0004',
-      industry: 'Telecommunications',
-      tier: 'Gold / Strategic Key Account',
-      secondaryAccountName: 'PT PLN (Persero) - Kantor Pusat',
-      secondaryAccountNumber: 'EGR-ACC-0001',
-      secondaryIndustry: 'Energy & Utilities',
-      secondaryTier: 'Platinum Enterprise',
-      task1Title: 'Review Sampel Fisik Waist Bag',
-      task1Sub: '*PT PLN Icon Plus • Due Today',
+      dashboardTabTitle: 'Sales Rep Dashboard',
+      dashboardTitle: '* Sales Rep Simple Dashboard',
+      asOfText: 'As of Dec 10, 2026, 9:59 AM',
+      viewingAs: 'Arif Paulus',
+      dashboardWidgets: JSON.parse(JSON.stringify(DEFAULT_DASHBOARD_WIDGETS)),
+      task1Title: 'Follow up Customer',
+      task1Contact: 'Irawan Khasani',
+      task1Account: 'PT Bintang Majalaya Tekstil*',
+      task1Due: 'Today',
+      eventsEmptyText: "Looks like you're free and clear the rest of the day.",
       actionButtons: [],
       customFields: []
     }
@@ -118,6 +116,41 @@ export const TEMPLATE_DEFAULTS = {
         { label: '+ Follow', variant: 'neutral' },
         { label: 'Edit', variant: 'neutral' },
         { label: 'Submit for Approval', variant: 'neutral' }
+      ],
+      customFields: []
+    }
+  },
+  lead: {
+    type: 'lead',
+    navTab: 'Leads',
+    caption: 'Kualifikasi Lead baru & konversi menjadi Account/Opportunity',
+    chapter: 'UC1 · Lead to Opportunity',
+    chapterMeta: 'Aurel · Sales Executive',
+    say: 'Lead baru yang masuk dari website atau event langsung tampil lengkap dengan Lead Path, rating prioritas, dan tombol Convert untuk diubah menjadi Account, Contact, dan Opportunity.',
+    doItems: 'Tunjuk Lead Status Path (Working / Nurturing).\nKlik tombol Convert di kanan atas untuk melangkah ke proses konversi.',
+    hotspots: [],
+    components: [],
+    data: {
+      leadName: 'Ms. Nadia Pratiwi',
+      title: 'Procurement Manager',
+      company: 'PT Nusantara Energi Mandiri',
+      phone: '021-57901234',
+      mobile: '081299887766',
+      email: 'nadia.pratiwi@nusantaraenergi.co.id',
+      owner: 'Aurel Stevani',
+      leadStatus: 'Working',
+      leadSource: 'Web / Inbound Inquiry',
+      rating: 'Hot',
+      industry: 'Energy & Utilities',
+      revenue: 'IDR 450,000,000,000',
+      employees: '1,250',
+      website: 'www.nusantaraenergi.co.id',
+      description: 'Tertarik pengadaan 800 unit perlengkapan operasional lapangan untuk proyek Q1 2027.',
+      activityTitle: 'Discovery Call: Validasi Budget & Timeline',
+      actionButtons: [
+        { label: '+ Follow', variant: 'neutral' },
+        { label: 'Edit', variant: 'neutral' },
+        { label: 'Convert', variant: 'brand' }
       ],
       customFields: []
     }
@@ -273,6 +306,45 @@ export const TEMPLATE_DEFAULTS = {
         { label: 'Approve', variant: 'brand' },
         { label: 'Reject', variant: 'neutral' },
         { label: 'Reassign', variant: 'neutral' }
+      ],
+      customFields: []
+    }
+  },
+  report: {
+    type: 'report',
+    navTab: 'Home',
+    caption: 'Drill-down detail Report dari Dashboard Home',
+    chapter: 'UC1 · Analytics & Reporting',
+    chapterMeta: 'Arif · Sales Executive',
+    say: 'Saat mengklik View Report dari widget Dashboard, Salesforce langsung membuka detail Report lengkap dengan KPI summary, grafik, dan data per record.',
+    doItems: 'Tunjuk ringkasan Total Records & Sum of Amount.\nTunjuk baris data detail di tabel Report.',
+    hotspots: [],
+    components: [],
+    data: {
+      reportFolder: 'Sales Reports',
+      reportTitle: 'My Closed Business Report',
+      asOfText: 'As of Dec 10, 2026, 9:59 AM',
+      chartType: 'vbar',
+      kpi1Label: 'Total Records',
+      kpi1Value: '18',
+      kpi2Label: 'Sum of Amount',
+      kpi2Value: 'IDR 175,000,000,000',
+      kpi3Label: 'Average Deal Size',
+      kpi3Value: 'IDR 9,722,222,222',
+      kpi4Label: 'Win Rate',
+      kpi4Value: '68%',
+      columns: ['Account Name', 'Opportunity Name', 'Stage', 'Close Date', 'Amount'],
+      rows: [
+        ['AJC Corporation', 'Enterprise Fiber Rollout', 'Closed Won', '12/04/2026', 'IDR 11,577,608,000'],
+        ['Displaytech', 'Annual Supply Agreement', 'Closed Won', '12/02/2026', 'IDR 10,197,083,333'],
+        ['Homeland Company', 'Regional Equipment Upgrade', 'Closed Won', '11/28/2026', 'IDR 8,841,666,666'],
+        ['Kriya Maju Sejahtera', 'B2B Custom Gear Package', 'Closed Won', '11/21/2026', 'IDR 7,366,666,666'],
+        ['Red Studio Designs', 'Corporate Branding Bundle', 'Closed Won', '11/15/2026', 'IDR 6,152,916,666']
+      ],
+      actionButtons: [
+        { label: 'Refresh', variant: 'neutral' },
+        { label: 'Edit', variant: 'neutral' },
+        { label: 'Export', variant: 'neutral' }
       ],
       customFields: []
     }

@@ -9,6 +9,14 @@ export const OPPORTUNITY_STAGES = [
   'Closed'
 ];
 
+export const LEAD_STATUSES = [
+  'New',
+  'Working',
+  'Nurturing',
+  'Unqualified',
+  'Converted',
+];
+
 export const CUSTOM_ICON_COLORS = [
   { label: 'Teal', value: '#06a59a' },
   { label: 'Blue', value: '#0176d3' },
@@ -20,8 +28,8 @@ export const CUSTOM_ICON_COLORS = [
 ];
 
 export const PAGE_CATALOG = [
-  { group: 'Standard Salesforce', types: ['home', 'account', 'contact', 'opportunity', 'approval'] },
-  { group: 'Lists & Navigation', types: ['listview', 'applauncher', 'custom'] },
+  { group: 'Standard Salesforce', types: ['home', 'lead', 'account', 'contact', 'opportunity', 'approval'] },
+  { group: 'Analytics & Lists', types: ['report', 'listview', 'applauncher', 'custom'] },
   { group: 'Media & External Mockup', types: ['image'] }
 ];
 
@@ -114,6 +122,24 @@ export const DEFAULT_RECORD_TABS = {
       ]
     }
   ],
+  lead: [
+    {
+      id: 'tab-related',
+      label: 'Related',
+      sectionTitle: 'Campaign History',
+      items: [
+        { title: 'B2B Enterprise Summit Jakarta 2026', meta: 'Campaign Member • Responded', value: 'Hot Lead' }
+      ]
+    },
+    {
+      id: 'tab-notes',
+      label: 'Notes & Files',
+      sectionTitle: 'Qualification Notes',
+      items: [
+        { title: 'Initial Discovery Brief.pdf', meta: 'File • Uploaded Today', value: '820 KB' }
+      ]
+    }
+  ],
   custom: [
     {
       id: 'tab-related',
@@ -129,7 +155,7 @@ export const DEFAULT_RECORD_TABS = {
 export const DEFAULT_LAUNCHER_APPS = [
   { id: 'app-sales', name: 'Sales', description: 'Manage leads, accounts, contacts, and opportunities', color: '#0176d3', targetStepIdx: 0 },
   { id: 'app-service', name: 'Service', description: 'Case management, omnichannel support, & SLAs', color: '#9602c7', targetStepIdx: 1 },
-  { id: 'app-marketing', name: 'Marketing', description: 'Campaigns, journeys, & lead nurturing', color: '#ff5d2d', targetStepIdx: 2 },
+  { id: 'app-marketing', name: 'Marketing', description: 'Campaigns, journeys, & lead nurturing', color: '#59a29a', targetStepIdx: 2 },
   { id: 'app-commerce', name: 'B2B Commerce', description: 'B2B storefront, orders, & custom quotes', color: '#06a59a', targetStepIdx: 3 }
 ];
 
@@ -137,6 +163,76 @@ export const DEFAULT_SEARCH_ITEMS = [
   { id: 'sr-1', objectType: 'account', label: '*PT PLN Icon Plus', subtitle: 'Account • EGR-ACC-0004 • Telecommunications', targetStepIdx: 1 },
   { id: 'sr-2', objectType: 'contact', label: 'Mr. Rangga Aditya', subtitle: 'Contact • Head of Project Support • *PT PLN Icon Plus', targetStepIdx: 2 },
   { id: 'sr-3', objectType: 'opportunity', label: '*Pengadaan 500 Pcs Waist Bag PLN Icon Plus', subtitle: 'Opportunity • Proposal/Quote • IDR 109,300,000.00', targetStepIdx: 3 }
+];
+
+export const DEFAULT_DASHBOARD_WIDGETS = [
+  {
+    id: 'w-closed',
+    title: 'My Closed Business',
+    chartType: 'gauge',
+    span: 1,
+    metricValue: 'IDR 175B',
+    metricMax: 'IDR 175B',
+    dataText: 'IDR 0 | 0\nIDR 70B | 70\nIDR 105B | 105\nIDR 175B | 175',
+    reportLabel: 'View Report (My Closed Business)',
+    targetStepIdx: ''
+  },
+  {
+    id: 'w-pipeline',
+    title: 'My Pipeline',
+    chartType: 'funnel',
+    span: 1,
+    metricValue: '6.8M',
+    metricMax: 'Sum of Amount (USD)',
+    dataText: 'Qualification | 2.6M\nProposal | 1.8M\nNegotiation | 1.4M\nDiscovery | 1.0M',
+    reportLabel: 'View Report (My Pipeline)',
+    targetStepIdx: ''
+  },
+  {
+    id: 'w-activities',
+    title: 'My Activities',
+    chartType: 'donut',
+    span: 1,
+    metricValue: '31',
+    metricMax: 'Record Count',
+    dataText: 'Call | 12\nMeeting | 9\nPrep | 6\nEmail | 4',
+    reportLabel: 'View Report (My Activities)',
+    targetStepIdx: ''
+  },
+  {
+    id: 'w-top-accounts',
+    title: 'My Top Accounts',
+    chartType: 'table',
+    span: 1,
+    metricValue: 'Sum of Amount',
+    metricMax: '',
+    dataText:
+      'AJC Corporation | IDR 11,577,608,000\nDisplaytech | IDR 10,197,083,333\nHomeland Company | IDR 8,841,666,666\nKriya Maju Sejahtera | IDR 7,366,666,666',
+    reportLabel: 'View Report (My Top Accounts)',
+    targetStepIdx: ''
+  },
+  {
+    id: 'w-forecast',
+    title: 'My Forecast',
+    chartType: 'vbar',
+    span: 1,
+    metricValue: '40B',
+    metricMax: 'Sum of Amount (IDR)',
+    dataText: 'May | 12\nJun | 36\nJul | 31\nAug | 22\nSep | 15',
+    reportLabel: 'View Report (My Forecast)',
+    targetStepIdx: ''
+  },
+  {
+    id: 'w-leaderboard',
+    title: 'Team Leaderboard',
+    chartType: 'hbar',
+    span: 1,
+    metricValue: '175B',
+    metricMax: 'Sum of Amount (IDR)',
+    dataText: 'Arif P. | 175B\nZulfa | 49B\nEly | 22B',
+    reportLabel: 'View Report (Sales Leaderboard)',
+    targetStepIdx: ''
+  }
 ];
 
 export const DEFAULT_NOTIFICATIONS = [
@@ -184,6 +280,14 @@ export const SCENE_META = {
     navTab: 'Opportunities',
     icon: SLDS_ICONS.opportunity
   },
+  lead: {
+    label: 'Lead Page',
+    shortLabel: 'Lead',
+    description: 'Lead Path (Status), Qualification Details, Rating, & Convert action',
+    color: '#59a29a',
+    navTab: 'Leads',
+    icon: SLDS_ICONS.lead
+  },
   custom: {
     label: 'Custom Object',
     shortLabel: 'Custom',
@@ -223,6 +327,14 @@ export const SCENE_META = {
     color: '#50cc7a',
     navTab: 'Home',
     icon: SLDS_ICONS.approval
+  },
+  report: {
+    label: 'Report',
+    shortLabel: 'Report',
+    description: 'Halaman Report Salesforce dengan KPI summary, chart, dan tabel detail',
+    color: '#20a888',
+    navTab: 'Home',
+    icon: SLDS_ICONS.report
   }
 };
 
@@ -266,6 +378,32 @@ export const COMPONENT_TEMPLATES = {
         subtitle: 'Logged a call with Rangga Aditya'
       }
     ]
+  },
+  dashboard: {
+    kind: 'dashboard',
+    label: 'Dashboard (Custom Charts)',
+    description: 'Embedded Salesforce Dashboard dengan widget Gauge, Funnel, Donut, Bar & link View Report',
+    defaultSlot: 'main',
+    title: 'Sales Rep Dashboard',
+    dashboardTitle: '* Sales Rep Simple Dashboard',
+    asOfText: 'As of Dec 10, 2026, 9:59 AM',
+    viewingAs: 'Arif Paulus',
+    widgets: DEFAULT_DASHBOARD_WIDGETS
+  },
+  submitApproval: {
+    kind: 'submitApproval',
+    label: 'Submit for Approval',
+    description: 'Kartu Approval History + tombol & modal Submit for Approval khas Salesforce',
+    defaultSlot: 'sidebar',
+    title: 'Approval History',
+    buttonLabel: 'Submit for Approval',
+    modalTitle: 'Submit for Approval',
+    defaultComment:
+      'Mohon persetujuan diskon enterprise 15% untuk order 500 pcs PT PLN Icon Plus.',
+    submitToast: 'Record submitted for approval.',
+    notifTitle: 'Approval Request: Discount 15% — PT PLN Icon Plus',
+    statusText: 'Not Submitted',
+    targetStepIdx: ''
   },
   customHtml: {
     kind: 'customHtml',

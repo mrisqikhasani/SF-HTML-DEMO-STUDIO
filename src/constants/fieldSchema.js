@@ -1,40 +1,24 @@
-import { OPPORTUNITY_STAGES } from './sceneConfig.js';
+import { LEAD_STATUSES, OPPORTUNITY_STAGES } from './sceneConfig.js';
 
 export const FIELD_SCHEMA = {
   home: [
     {
-      section: 'Header Workspace',
+      section: 'Home Dashboard Header',
       fields: [
-        { key: 'greeting', label: 'Sapaan Pengguna', placeholder: 'Contoh: Good Morning, Budi' },
-        { key: 'workspaceTitle', label: 'Judul Workspace', placeholder: 'Sales Executive Workspace' },
-        { key: 'targetBadge', label: 'Badge Target Pipeline', placeholder: 'Q4 Pipeline Target: IDR 1.50B' }
+        { key: 'dashboardTabTitle', label: 'Nama Tab Dashboard', placeholder: 'Sales Rep Dashboard', isMeta: true },
+        { key: 'dashboardTitle', label: 'Judul Dashboard', placeholder: '* Sales Rep Simple Dashboard', isMeta: true },
+        { key: 'asOfText', label: 'Timestamp (As of)', placeholder: 'As of Dec 10, 2026, 9:59 AM', isMeta: true },
+        { key: 'viewingAs', label: 'Viewing as', placeholder: 'Arif Paulus', isMeta: true }
       ]
     },
     {
-      section: 'Tabel Key Accounts (Baris Utama)',
+      section: "Today's Tasks & Events",
       fields: [
-        { key: 'tableTitle', label: 'Judul Tabel', placeholder: 'Key Accounts' },
-        { key: 'hotspotAccountName', label: 'Nama Account Baris 1' },
-        { key: 'accountNumber', label: 'Nomor Account' },
-        { key: 'industry', label: 'Industri' },
-        { key: 'tier', label: 'Tier / Kategori' }
-      ]
-    },
-    {
-      section: 'Baris Account Tambahan (Opsional)',
-      defaultCollapsed: true,
-      fields: [
-        { key: 'secondaryAccountName', label: 'Nama Account Baris 2' },
-        { key: 'secondaryAccountNumber', label: 'Nomor Account Baris 2' },
-        { key: 'secondaryIndustry', label: 'Industri Baris 2' },
-        { key: 'secondaryTier', label: 'Tier Baris 2' }
-      ]
-    },
-    {
-      section: "Today's Tasks",
-      fields: [
-        { key: 'task1Title', label: 'Judul Tugas' },
-        { key: 'task1Sub', label: 'Sub-keterangan Tugas' }
+        { key: 'task1Title', label: 'Judul Task', placeholder: 'Follow up Customer', isMeta: true },
+        { key: 'task1Contact', label: 'Nama Contact (Link)', placeholder: 'Irawan Khasani', isMeta: true },
+        { key: 'task1Account', label: 'Nama Account (Link)', placeholder: 'PT Bintang Majalaya Tekstil*', isMeta: true },
+        { key: 'task1Due', label: 'Waktu Due', placeholder: 'Today', isMeta: true },
+        { key: 'eventsEmptyText', label: "Teks Today's Events", placeholder: "Looks like you're free and clear the rest of the day.", isMeta: true }
       ]
     }
   ],
@@ -141,14 +125,52 @@ export const FIELD_SCHEMA = {
       ]
     }
   ],
+  lead: [
+    {
+      section: 'Lead Path & Ringkasan Lead',
+      fields: [
+        { key: 'objectName', label: 'Nama Object (Header)', placeholder: 'Lead', isMeta: true },
+        { key: 'leadName', label: 'Name' },
+        {
+          key: 'leadStatus',
+          label: 'Lead Status',
+          type: 'select',
+          options: LEAD_STATUSES,
+          hint: 'Mengubah status aktif pada bar Lead Path di atas halaman.'
+        },
+        { key: 'company', label: 'Company' },
+        { key: 'title', label: 'Title' },
+        { key: 'phone', label: 'Phone' },
+        { key: 'email', label: 'Email' },
+        { key: 'owner', label: 'Lead Owner' }
+      ]
+    },
+    {
+      section: 'Kualifikasi & Informasi Tambahan',
+      defaultCollapsed: true,
+      fields: [
+        { key: 'sectionTitle', label: 'Judul Section Bawah', placeholder: 'Lead Information', isMeta: true },
+        { key: 'mobile', label: 'Mobile' },
+        { key: 'leadSource', label: 'Lead Source' },
+        { key: 'rating', label: 'Rating', type: 'select', options: ['Hot', 'Warm', 'Cold'] },
+        { key: 'industry', label: 'Industry' },
+        { key: 'revenue', label: 'Annual Revenue' },
+        { key: 'employees', label: 'No. of Employees' },
+        { key: 'website', label: 'Website' },
+        { key: 'description', label: 'Description', type: 'textarea' },
+        { key: 'activityTitle', label: 'Judul Activity Timeline', isMeta: true }
+      ]
+    }
+  ],
   custom: [
     {
       section: 'Identitas Custom Object',
       fields: [
-        { key: 'objectName', label: 'Nama Object (Label)', placeholder: 'Contoh: Work Order, Survey, Project' },
-        { key: 'recordName', label: 'Judul Record', placeholder: 'Contoh: WO-2026-0042' },
+        { key: 'objectName', label: 'Nama Object (Label)', placeholder: 'Contoh: Work Order, Survey, Project', isMeta: true },
+        { key: 'recordName', label: 'Judul Record', placeholder: 'Contoh: WO-2026-0042', isMeta: true },
+        { key: 'iconName', label: 'Ikon Object (SLDS Library)', type: 'iconPicker', isMeta: true },
         { key: 'iconColor', label: 'Warna Ikon Object', type: 'color' },
-        { key: 'sectionTitle', label: 'Judul Section Detail', placeholder: 'Custom Information' }
+        { key: 'sectionTitle', label: 'Judul Section Detail', placeholder: 'Custom Information', isMeta: true }
       ]
     },
     {
@@ -175,8 +197,9 @@ export const FIELD_SCHEMA = {
           key: 'tabTarget',
           label: 'Tab Aktif di Context Bar',
           type: 'select',
-          options: ['Home', 'Accounts', 'Contacts', 'Opportunities']
+          options: ['Home', 'Leads', 'Accounts', 'Contacts', 'Opportunities']
         },
+        { key: 'iconName', label: 'Ikon Object (SLDS Library)', type: 'iconPicker', isMeta: true },
         { key: 'iconColor', label: 'Warna Ikon Object', type: 'color' },
         { key: 'searchPlaceholder', label: 'Placeholder Search List', placeholder: 'Search this list...' }
       ]
@@ -237,6 +260,37 @@ export const FIELD_SCHEMA = {
         { key: 'approveToastMsg', label: 'Pesan Toast Approve' },
         { key: 'rejectToastTitle', label: 'Judul Toast Reject' },
         { key: 'rejectToastMsg', label: 'Pesan Toast Reject' }
+      ]
+    }
+  ],
+  report: [
+    {
+      section: 'Header & Chart Report',
+      fields: [
+        { key: 'reportFolder', label: 'Folder / Label Report', placeholder: 'Report', isMeta: true },
+        { key: 'reportTitle', label: 'Judul Report', placeholder: 'My Closed Business Report', isMeta: true },
+        { key: 'asOfText', label: 'Timestamp', placeholder: 'As of Dec 10, 2026, 9:59 AM', isMeta: true },
+        {
+          key: 'chartType',
+          label: 'Tipe Grafik Report',
+          type: 'select',
+          options: ['vbar', 'hbar', 'donut', 'funnel', 'gauge', 'none'],
+          isMeta: true
+        }
+      ]
+    },
+    {
+      section: 'KPI Summary Metrics',
+      defaultCollapsed: true,
+      fields: [
+        { key: 'kpi1Label', label: 'Label KPI 1', isMeta: true },
+        { key: 'kpi1Value', label: 'Value KPI 1', isMeta: true },
+        { key: 'kpi2Label', label: 'Label KPI 2', isMeta: true },
+        { key: 'kpi2Value', label: 'Value KPI 2', isMeta: true },
+        { key: 'kpi3Label', label: 'Label KPI 3', isMeta: true },
+        { key: 'kpi3Value', label: 'Value KPI 3', isMeta: true },
+        { key: 'kpi4Label', label: 'Label KPI 4', isMeta: true },
+        { key: 'kpi4Value', label: 'Value KPI 4', isMeta: true }
       ]
     }
   ]

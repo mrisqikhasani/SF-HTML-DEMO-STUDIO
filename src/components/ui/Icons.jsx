@@ -124,5 +124,18 @@ export const Icon = {
       <path d="M3 7h11l4 5-4 5H3l4-5-4-5z" />
       <path d="M17 7h2l3 5-3 5h-2" />
     </svg>
+  ),
+  approval: (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z" />
+      <polyline points="9 12 11.2 14.2 15.5 9.8" />
+    </svg>
+  ),
+  chart: (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="18" y1="20" x2="18" y2="10" />
+      <line x1="12" y1="20" x2="12" y2="4" />
+      <line x1="6" y1="20" x2="6" y2="14" />
+    </svg>
   )
 };

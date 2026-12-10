@@ -62,6 +62,13 @@ export function exportDemoToSingleHtml(
     scenesJson: safeJson(
       steps.map((s, idx) => ({
         id: idx + 1,
+        type: s.type,
+        title:
+          s.data?.requestTitle ||
+          s.data?.opptyName ||
+          s.data?.accountName ||
+          s.data?.recordName ||
+          'Record',
         nav: `nav-${getStepNavTabId(s)}`,
         fullImage: isFullImageStep(s),
         approveMsg: s.data?.approveToastTitle
@@ -69,7 +76,17 @@ export function exportDemoToSingleHtml(
           : '',
         rejectMsg: s.data?.rejectToastTitle
           ? `${s.data.rejectToastTitle}${s.data.rejectToastMsg ? ' — ' + s.data.rejectToastMsg : ''}`
-          : ''
+          : '',
+        submitComps: (s.components || [])
+          .filter((c) => c.kind === 'submitApproval')
+          .map((c) => ({
+            id: c.id,
+            modalTitle: c.modalTitle || 'Submit for Approval',
+            defaultComment: c.defaultComment || '',
+            submitToast: c.submitToast || 'Record submitted for approval.',
+            notifTitle: c.notifTitle || 'Approval Request Submitted',
+            targetStepIdx: c.targetStepIdx !== undefined && c.targetStepIdx !== '' ? Number(c.targetStepIdx) : null
+          }))
       }))
     ),
     railStepsJson: safeJson(railSteps),
@@ -145,6 +162,23 @@ export function exportDemoToSingleHtml(
       ${sectionsHtml}
       ${hotspotLayersHtml}
     </main>
+  </div>
+
+  <div class="sf-modal-backdrop" id="sf-approval-modal" onclick="if(event.target===this) closeApprovalModal()">
+    <div class="sf-modal-shell">
+      <button type="button" class="sf-modal-close-fab" onclick="closeApprovalModal()" title="Close">&times;</button>
+      <div class="sf-modal-header">
+        <div class="sf-modal-title" id="sf-approval-modal-title">Submit for Approval</div>
+      </div>
+      <div class="sf-modal-body">
+        <label class="sf-modal-label" for="sf-approval-modal-comments">Comments</label>
+        <textarea class="sf-modal-textarea" id="sf-approval-modal-comments" placeholder="Tambahkan catatan..."></textarea>
+      </div>
+      <div class="sf-modal-footer">
+        <button type="button" class="sf-modal-btn-cancel" onclick="closeApprovalModal()">Cancel</button>
+        <button type="button" class="sf-modal-btn-submit" id="sf-approval-modal-submit" onclick="confirmApprovalModal()">Submit</button>
+      </div>
+    </div>
   </div>
 
   <div class="sf-toast" id="sf-toast"></div>

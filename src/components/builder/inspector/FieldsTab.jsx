@@ -1,8 +1,11 @@
-import { CUSTOM_ICON_COLORS } from '../../../constants/sceneConfig.js';
+import { CUSTOM_ICON_COLORS, DEFAULT_DASHBOARD_WIDGETS } from '../../../constants/sceneConfig.js';
 import { getRecordSubTabs } from '../../../templates/htmlUtils.js';
+import { getStepTitlePreview } from '../../../utils/builderHelpers.js';
 import { Icon } from '../../ui/Icons.jsx';
+import IconPickerField from './IconPickerField.jsx';
 
 export default function FieldsTab({
+  steps = [],
   activeStep,
   activeSchema,
   isRecordPage,
@@ -41,6 +44,10 @@ export default function FieldsTab({
   onAddApprovalHistoryRow,
   onUpdateApprovalHistoryRow,
   onRemoveApprovalHistoryRow,
+  onAddHomeWidget,
+  onUpdateHomeWidget,
+  onRemoveHomeWidget,
+  onMoveHomeWidget,
   onImageUpload
 }) {
   const recordSubTabs = isRecordPage ? getRecordSubTabs(activeStep) : [];
@@ -221,7 +228,13 @@ export default function FieldsTab({
                         </div>
                       </div>
 
-                      {field.type === 'color' ? (
+                      {field.type === 'iconPicker' ? (
+                        <IconPickerField
+                          value={val}
+                          color={activeStep.data?.iconColor || '#06a59a'}
+                          onChange={(iconKey) => onUpdateField(field.key, iconKey)}
+                        />
+                      ) : field.type === 'color' ? (
                         <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                           {CUSTOM_ICON_COLORS.map((c) => {
                             const active = (val || '#06a59a') === c.value;
@@ -864,12 +877,188 @@ export default function FieldsTab({
         </div>
       )}
 
-      {/* List View Table Editor (Columns & Rows) */}
-      {activeStep?.type === 'listview' && (
+      {/* Home Dashboard Widgets Editor (for Home Page) */}
+      {activeStep?.type === 'home' && (() => {
+        const homeWidgets =
+          Array.isArray(activeStep.data?.dashboardWidgets) && activeStep.data.dashboardWidgets.length
+            ? activeStep.data.dashboardWidgets
+            : DEFAULT_DASHBOARD_WIDGETS;
+        return (
+          <div className="inspector-card rounded-lg overflow-hidden">
+            <div
+              onClick={() => toggleSection('fields:homeDashboardWidgets', true)}
+              className="inspector-card-header px-3 py-2 flex items-center justify-between cursor-pointer"
+            >
+              <span className="text-[11px] font-bold text-[#032d60]">
+                Dashboard Widgets ({homeWidgets.length})
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openSection('fields:homeDashboardWidgets');
+                    onAddHomeWidget();
+                  }}
+                  className="inline-flex items-center gap-1 text-[10px] font-semibold bg-[#0176d3] hover:bg-[#015ba3] text-white px-2 py-0.5 rounded-md cursor-pointer transition"
+                >
+                  {Icon.plus}
+                  <span>Widget</span>
+                </button>
+                <span className="text-[#64748b]">
+                  {isCollapsed('fields:homeDashboardWidgets', true)
+                    ? Icon.chevronRight
+                    : Icon.chevronDown}
+                </span>
+              </div>
+            </div>
+            {!isCollapsed('fields:homeDashboardWidgets', true) && (
+              <div className="p-2.5 space-y-2 border-t border-[#e5ebf3]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold text-[#475569]">Grid Dashboard</span>
+                  <div className="grid grid-cols-2 gap-1">
+                    {[2, 3].map((c) => {
+                      const active = (Number(activeStep.data?.dashboardColumns) || 3) === c;
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => onUpdateField('dashboardColumns', c)}
+                          className={`px-2 py-0.5 rounded text-[10px] font-semibold border cursor-pointer ${
+                            active
+                              ? 'bg-[#0176d3] text-white border-[#0176d3]'
+                              : 'bg-white text-[#334155] border-[#cbd5e1]'
+                          }`}
+                        >
+                          {c} Kolom
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                {homeWidgets.map((w, wIdx) => (
+                  <div
+                    key={w.id || wIdx}
+                    className="p-2 rounded-md bg-[#f8fafc] border border-[#e2e8f0] space-y-1.5"
+                  >
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="text"
+                        value={w.title}
+                        placeholder="Judul Widget"
+                        onChange={(e) => onUpdateHomeWidget(wIdx, { title: e.target.value })}
+                        className="flex-1 bg-white border border-[#cbd5e1] rounded px-2 py-1 text-[11px] font-semibold text-[#032d60] outline-none min-w-0"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => onMoveHomeWidget(wIdx, -1)}
+                        disabled={wIdx === 0}
+                        title="Geser naik"
+                        className="w-5 h-5 rounded hover:bg-white text-[#475569] disabled:opacity-25 flex items-center justify-center cursor-pointer shrink-0"
+                      >
+                        {Icon.up}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onMoveHomeWidget(wIdx, 1)}
+                        disabled={wIdx === homeWidgets.length - 1}
+                        title="Geser turun"
+                        className="w-5 h-5 rounded hover:bg-white text-[#475569] disabled:opacity-25 flex items-center justify-center cursor-pointer shrink-0"
+                      >
+                        {Icon.down}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveHomeWidget(wIdx)}
+                        className="w-5 h-5 rounded hover:bg-red-50 text-red-500 flex items-center justify-center cursor-pointer shrink-0"
+                      >
+                        {Icon.trash}
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1">
+                      <select
+                        value={w.chartType || 'gauge'}
+                        onChange={(e) => onUpdateHomeWidget(wIdx, { chartType: e.target.value })}
+                        className="bg-white border border-[#cbd5e1] rounded px-1 py-1 text-[10px] font-semibold text-[#032d60] outline-none"
+                      >
+                        <option value="kpi">KPI Metric</option>
+                        <option value="gauge">Gauge</option>
+                        <option value="funnel">Funnel</option>
+                        <option value="donut">Donut</option>
+                        <option value="table">Table</option>
+                        <option value="vbar">Vertical Bar</option>
+                        <option value="hbar">Leaderboard</option>
+                      </select>
+                      <select
+                        value={Number(w.span) || 1}
+                        onChange={(e) => onUpdateHomeWidget(wIdx, { span: Number(e.target.value) })}
+                        className="bg-white border border-[#cbd5e1] rounded px-1 py-1 text-[10px] text-[#334155] outline-none"
+                      >
+                        <option value={1}>1 Kolom</option>
+                        <option value={2}>2 Kolom</option>
+                        <option value={3}>3 Kolom</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={w.metricValue || ''}
+                        placeholder="Nilai Utama"
+                        onChange={(e) => onUpdateHomeWidget(wIdx, { metricValue: e.target.value })}
+                        className="bg-white border border-[#cbd5e1] rounded px-1.5 py-1 text-[10px] text-[#0f172a] outline-none min-w-0"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[9.5px] font-semibold text-[#64748b] mb-0.5">
+                        Isi Data Chart (1 baris = Label | Nilai)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={w.dataText || ''}
+                        placeholder={'Contoh:\nPT PLN Icon Plus | 109\nPT Telkom | 85'}
+                        onChange={(e) => onUpdateHomeWidget(wIdx, { dataText: e.target.value })}
+                        className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded px-2 py-1 text-[10.5px] font-mono text-[#0f172a] outline-none resize-y"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={w.reportLabel || ''}
+                      placeholder="View Report (...)"
+                      onChange={(e) => onUpdateHomeWidget(wIdx, { reportLabel: e.target.value })}
+                      className="w-full bg-white border border-[#cbd5e1] rounded px-2 py-1 text-[10.5px] text-[#0250d9] outline-none"
+                    />
+                    <select
+                      value={
+                        w.targetStepIdx !== undefined && w.targetStepIdx !== ''
+                          ? String(w.targetStepIdx)
+                          : ''
+                      }
+                      onChange={(e) =>
+                        onUpdateHomeWidget(wIdx, {
+                          targetStepIdx: e.target.value === '' ? '' : Number(e.target.value)
+                        })
+                      }
+                      className="w-full bg-white border border-[#cbd5e1] rounded px-2 py-1 text-[10px] text-[#0f172a] outline-none"
+                    >
+                      <option value="">View Report → (Belum ditautkan)</option>
+                      {steps.map((st, sIdx) => (
+                        <option key={sIdx} value={String(sIdx)}>
+                          View Report → Step {sIdx + 1}: {getStepTitlePreview(st).slice(0, 22)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* List View / Report Table Editor (Columns & Rows) */}
+      {(activeStep?.type === 'listview' || activeStep?.type === 'report') && (
         <div className="inspector-card rounded-lg overflow-hidden">
           <div className="inspector-card-header px-3 py-2 border-b border-[#e5ebf3] flex items-center justify-between">
             <span className="text-[11px] font-bold text-[#032d60]">
-              List View Table ({activeStep.data?.rows?.length || 0} Rows)
+              {activeStep.type === 'report' ? 'Report Data Table' : 'List View Table'} ({activeStep.data?.rows?.length || 0} Rows)
             </span>
             <button
               type="button"

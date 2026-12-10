@@ -1,5 +1,6 @@
 import { SCENE_META } from '../constants/sceneConfig.js';
 import { TEMPLATE_DEFAULTS } from '../constants/templateDefaults.js';
+import { SLDS_ICON_LIBRARY } from './sldsIconLibrary.js';
 
 export const STORAGE_KEY = 'sf_demo_builder_v3';
 
@@ -37,10 +38,13 @@ export function loadSavedState() {
 export function getStepTitlePreview(step) {
   const d = step?.data || {};
   return (
+    d.reportTitle ||
+    d.dashboardTitle ||
     d.requestTitle ||
     d.listViewTitle ||
     d.title ||
     d.recordName ||
+    d.leadName ||
     d.accountName ||
     d.contactName ||
     d.opptyName ||
@@ -52,18 +56,21 @@ export function getStepTitlePreview(step) {
 
 export function getActiveStepMeta(step) {
   const baseMeta = SCENE_META[step?.type] || SCENE_META.home;
+  const customSvg = step?.data?.iconName ? SLDS_ICON_LIBRARY[step.data.iconName]?.svg : null;
   if (step?.type === 'custom') {
     return {
       ...baseMeta,
       label: step.data?.objectName || 'Custom Object',
-      color: step.data?.iconColor || baseMeta.color
+      color: step.data?.iconColor || baseMeta.color,
+      icon: customSvg || baseMeta.icon
     };
   }
   if (step?.type === 'listview') {
     return {
       ...baseMeta,
       label: `${step.data?.objectName || 'Records'} List View`,
-      color: step.data?.iconColor || baseMeta.color
+      color: step.data?.iconColor || baseMeta.color,
+      icon: customSvg || baseMeta.icon
     };
   }
   return baseMeta;

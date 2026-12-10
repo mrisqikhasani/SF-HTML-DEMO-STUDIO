@@ -201,7 +201,7 @@ export function buildExportClientScript({
       goToScene(target);
     }
 
-    function handleApprovalDecision(stepIdx, decision) {
+    function handleApprovalDecision(stepIdx, decision, modalComment) {
       const isApproved = decision === 'Approved';
       const badgeCls = isApproved ? 'approval-status-approved' : 'approval-status-rejected';
       document.querySelectorAll('[data-approval-status-badge="' + stepIdx + '"]').forEach(el => {
@@ -209,7 +209,8 @@ export function buildExportClientScript({
         el.className = 'approval-status-badge ' + badgeCls;
       });
       const commentEl = document.querySelector('[data-approval-comment="' + stepIdx + '"]');
-      const commentVal = commentEl ? commentEl.value.trim() : '';
+      const commentVal = (modalComment !== undefined ? modalComment : (commentEl ? commentEl.value : '')).trim();
+      if (commentEl && modalComment !== undefined) commentEl.value = commentVal;
       const tbody = document.querySelector('[data-approval-history-body="' + stepIdx + '"]');
       if (tbody && tbody.rows && tbody.rows[0]) {
         const firstRow = tbody.rows[0];
@@ -227,6 +228,105 @@ export function buildExportClientScript({
       showToast(msg, isApproved ? '#2e844a' : '#ba0517');
     }
 
+    let approvalModalState = null;
+
+    function openApprovalModal(mode, stepIdx, compId) {
+      const modal = document.getElementById('sf-approval-modal');
+      const titleEl = document.getElementById('sf-approval-modal-title');
+      const textEl = document.getElementById('sf-approval-modal-comments');
+      const submitBtn = document.getElementById('sf-approval-modal-submit');
+      if (!modal || !titleEl || !textEl || !submitBtn) return;
+
+      const sc = scenes[stepIdx] || {};
+      let title = 'Submit for Approval';
+      let btnLabel = 'Submit';
+      let defaultVal = '';
+      let isReject = false;
+
+      if (mode === 'submit') {
+        const comp = (sc.submitComps || []).find(c => c.id === compId) || (sc.submitComps || [])[0];
+        title = (comp && comp.modalTitle) || 'Submit for Approval';
+        btnLabel = 'Submit';
+        defaultVal = (comp && comp.defaultComment) || '';
+      } else if (mode === 'approve') {
+        title = 'Approve ' + (sc.title || 'Approval Request');
+        btnLabel = 'Approve';
+        const sideTa = document.querySelector('[data-approval-comment="' + stepIdx + '"]');
+        defaultVal = sideTa ? sideTa.value : '';
+      } else if (mode === 'reject') {
+        title = 'Reject ' + (sc.title || 'Approval Request');
+        btnLabel = 'Reject';
+        isReject = true;
+        const sideTa = document.querySelector('[data-approval-comment="' + stepIdx + '"]');
+        defaultVal = sideTa ? sideTa.value : '';
+      }
+
+      approvalModalState = { mode, stepIdx, compId };
+      titleEl.textContent = title;
+      submitBtn.textContent = btnLabel;
+      submitBtn.classList.toggle('is-reject', isReject);
+      textEl.value = defaultVal;
+      modal.classList.add('open');
+      setTimeout(() => textEl.focus(), 40);
+    }
+
+    function closeApprovalModal() {
+      const modal = document.getElementById('sf-approval-modal');
+      if (modal) modal.classList.remove('open');
+      approvalModalState = null;
+    }
+
+    function confirmApprovalModal() {
+      if (!approvalModalState) return;
+      const { mode, stepIdx, compId } = approvalModalState;
+      const textEl = document.getElementById('sf-approval-modal-comments');
+      const commentVal = textEl ? textEl.value.trim() : '';
+      closeApprovalModal();
+
+      if (mode === 'approve') {
+        handleApprovalDecision(stepIdx, 'Approved', commentVal);
+        return;
+      }
+      if (mode === 'reject') {
+        handleApprovalDecision(stepIdx, 'Rejected', commentVal);
+        return;
+      }
+
+      // mode === 'submit'
+      const sc = scenes[stepIdx] || {};
+      const comp = (sc.submitComps || []).find(c => c.id === compId) || (sc.submitComps || [])[0];
+      const bodyEl = compId ? document.querySelector('[data-submit-approval-body="' + compId + '"]') : null;
+      if (bodyEl) {
+        bodyEl.innerHTML =
+          '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">' +
+            '<strong style="color:#03234d;">Approval Request Submitted</strong>' +
+            '<span class="approval-status-badge approval-status-pending">Pending</span>' +
+          '</div>' +
+          (commentVal ? '<div style="font-size:11.5px; color:#444; background:#f8fafc; border:1px solid #e5e5e5; border-radius:6px; padding:8px 10px; line-height:1.45;">&ldquo;' + esc(commentVal) + '&rdquo;</div>' : '');
+      }
+
+      const approvalSceneIdx = scenes.findIndex(s => s.type === 'approval');
+      const targetIdx = (comp && comp.targetStepIdx !== null && comp.targetStepIdx !== undefined)
+        ? comp.targetStepIdx
+        : (approvalSceneIdx >= 0 ? approvalSceneIdx : stepIdx);
+
+      NOTIFICATIONS.unshift({
+        id: 'notif-live-' + Date.now(),
+        type: 'approval',
+        title: (comp && comp.notifTitle) || ('Approval Request: ' + (sc.title || 'Record')),
+        body: commentVal || 'A new approval request is waiting for your review.',
+        time: 'Just now',
+        unread: true,
+        targetStepIdx: targetIdx
+      });
+      renderNotifications();
+      showToast((comp && comp.submitToast) || 'Record submitted for approval.', '#2e844a');
+
+      if (comp && comp.targetStepIdx !== null && comp.targetStepIdx !== undefined) {
+        setTimeout(() => goToScene(comp.targetStepIdx + 1), 350);
+      }
+    }
+
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.global-search-wrap')) closeGlobalSearch();
       if (!e.target.closest('#sf-notif-dropdown') && !e.target.closest('.notif-bell-btn')) closeNotifications();
@@ -242,14 +342,14 @@ export function buildExportClientScript({
 
     document.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
-        if (e.key === 'Escape') { closeGlobalSearch(); toggleAppLauncher(false); e.target.blur(); }
+        if (e.key === 'Escape') { closeApprovalModal(); closeGlobalSearch(); toggleAppLauncher(false); e.target.blur(); }
         return;
       }
       if (e.key === 'ArrowRight') nextScene();
       else if (e.key === 'ArrowLeft') prevScene();
       else if (e.key === 'p' || e.key === 'P') toggleRail(true);
       else if (e.key === '[') toggleRail(false);
-      else if (e.key === 'Escape') { closeGlobalSearch(); toggleAppLauncher(false); }
+      else if (e.key === 'Escape') { closeApprovalModal(); closeGlobalSearch(); closeNotifications(); toggleAppLauncher(false); }
     });
 
     goToScene(1);

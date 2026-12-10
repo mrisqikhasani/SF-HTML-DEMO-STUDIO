@@ -9,6 +9,7 @@ import HotspotsTab from './components/builder/inspector/HotspotsTab.jsx';
 import GlobalTab from './components/builder/inspector/GlobalTab.jsx';
 import {
   COMPONENT_TEMPLATES,
+  DEFAULT_DASHBOARD_WIDGETS,
   DEFAULT_LAUNCHER_APPS,
   DEFAULT_NOTIFICATIONS,
   DEFAULT_PRESENTER,
@@ -64,6 +65,7 @@ export default function App() {
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [globalSearchQuery, setGlobalSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
+  const [approvalModal, setApprovalModal] = useState(null);
   const [activeSubTabByStep, setActiveSubTabByStep] = useState({});
   const [railOpen, setRailOpen] = useState(true);
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -258,6 +260,8 @@ export default function App() {
         prev.map((n, i) => (i === 0 && n.type === 'approval' ? { ...n, targetStepIdx: newIdx, unread: true } : n))
       );
       showToast('Approval Request page added & linked to Notification Bell');
+    } else if (type === 'report') {
+      showToast('Report page added — tautkan dari Dashboard Widgets (View Report)');
     } else {
       showToast(`${SCENE_META[type].shortLabel} page added`);
     }
@@ -357,6 +361,25 @@ export default function App() {
       slot: slotOverride || tpl.defaultSlot || 'main',
       title: tpl.title,
       ...(tpl.stages ? { stages: [...tpl.stages], currentStage: tpl.currentStage, buttonLabel: tpl.buttonLabel } : {}),
+      ...(tpl.kind === 'dashboard'
+        ? {
+            dashboardTitle: tpl.dashboardTitle,
+            asOfText: tpl.asOfText,
+            viewingAs: tpl.viewingAs,
+            widgets: JSON.parse(JSON.stringify(tpl.widgets || DEFAULT_DASHBOARD_WIDGETS))
+          }
+        : {}),
+      ...(tpl.kind === 'submitApproval'
+        ? {
+            buttonLabel: tpl.buttonLabel,
+            modalTitle: tpl.modalTitle,
+            defaultComment: tpl.defaultComment,
+            submitToast: tpl.submitToast,
+            notifTitle: tpl.notifTitle,
+            statusText: tpl.statusText,
+            targetStepIdx: tpl.targetStepIdx
+          }
+        : {}),
       ...(tpl.items ? { items: JSON.parse(JSON.stringify(tpl.items)) } : {}),
       ...(tpl.html !== undefined ? { html: tpl.html } : {})
     };
@@ -768,6 +791,49 @@ export default function App() {
     selectStep(target);
   };
 
+  // Home Dashboard Widgets CRUD
+  const getHomeWidgets = () =>
+    Array.isArray(activeStep?.data?.dashboardWidgets) && activeStep.data.dashboardWidgets.length
+      ? JSON.parse(JSON.stringify(activeStep.data.dashboardWidgets))
+      : JSON.parse(JSON.stringify(DEFAULT_DASHBOARD_WIDGETS));
+
+  const addHomeWidget = () => {
+    const cur = getHomeWidgets();
+    updateField('dashboardWidgets', [
+      ...cur,
+      {
+        id: nextUid('w'),
+        title: 'Custom Chart',
+        chartType: 'vbar',
+        span: 1,
+        metricValue: '40B',
+        metricMax: 'Sum of Amount',
+        dataText: 'Q1 | 18\nQ2 | 32\nQ3 | 27\nQ4 | 40',
+        reportLabel: 'View Report',
+        targetStepIdx: ''
+      }
+    ]);
+  };
+
+  const updateHomeWidget = (wIdx, patch) => {
+    const cur = getHomeWidgets();
+    cur[wIdx] = { ...cur[wIdx], ...patch };
+    updateField('dashboardWidgets', cur);
+  };
+
+  const removeHomeWidget = (wIdx) => {
+    const cur = getHomeWidgets().filter((_, i) => i !== wIdx);
+    updateField('dashboardWidgets', cur);
+  };
+
+  const moveHomeWidget = (wIdx, dir) => {
+    const cur = getHomeWidgets();
+    const target = wIdx + dir;
+    if (target < 0 || target >= cur.length) return;
+    [cur[wIdx], cur[target]] = [cur[target], cur[wIdx]];
+    updateField('dashboardWidgets', cur);
+  };
+
   // Approval History CRUD & Live Approve/Reject Decision
   const addApprovalHistoryRow = () => {
     const cur = Array.isArray(activeStep?.data?.approvalHistory)
@@ -796,12 +862,14 @@ export default function App() {
       (activeStep?.data?.approvalHistory || []).filter((_, i) => i !== rIdx)
     );
 
-  const handleApprovalDecision = (decision) => {
+  const handleApprovalDecision = (decision, modalComment) => {
     const isApproved = decision === 'Approved';
     const history = Array.isArray(activeStep?.data?.approvalHistory)
       ? [...activeStep.data.approvalHistory]
       : [];
-    const approverComment = (activeStep?.data?.approverComments || '').trim();
+    const approverComment = (
+      modalComment !== undefined ? modalComment : activeStep?.data?.approverComments || ''
+    ).trim();
     if (history.length > 0) {
       history[0] = {
         ...history[0],
@@ -816,6 +884,7 @@ export default function App() {
         data: {
           ...copy[safeSelectedIdx].data,
           status: decision,
+          ...(modalComment !== undefined ? { approverComments: approverComment } : {}),
           approvalHistory: history
         }
       };
@@ -828,6 +897,103 @@ export default function App() {
       ? activeStep?.data?.approveToastMsg || ''
       : activeStep?.data?.rejectToastMsg || '';
     showToast(msg ? `${title} — ${msg}` : title);
+  };
+
+  const openSubmitApprovalModal = (compId) => {
+    const comp =
+      activeComponents.find((c) => c.kind === 'submitApproval' && c.id === compId) ||
+      activeComponents.find((c) => c.kind === 'submitApproval');
+    setApprovalModal({
+      mode: 'submit',
+      compId: comp?.id || compId || null,
+      title: comp?.modalTitle || 'Submit for Approval',
+      submitLabel: 'Submit',
+      comment: comp?.defaultComment || ''
+    });
+  };
+
+  const openApproverDecisionModal = (decision) => {
+    const isReject = decision === 'Rejected';
+    const reqTitle = activeStep?.data?.requestTitle || 'Approval Request';
+    setApprovalModal({
+      mode: isReject ? 'reject' : 'approve',
+      title: `${isReject ? 'Reject' : 'Approve'} ${reqTitle}`,
+      submitLabel: isReject ? 'Reject' : 'Approve',
+      comment: activeStep?.data?.approverComments || ''
+    });
+  };
+
+  const confirmApprovalModal = () => {
+    if (!approvalModal) return;
+    const { mode, compId, comment } = approvalModal;
+    const trimmed = (comment || '').trim();
+    setApprovalModal(null);
+
+    if (mode === 'approve') {
+      handleApprovalDecision('Approved', trimmed);
+      return;
+    }
+    if (mode === 'reject') {
+      handleApprovalDecision('Rejected', trimmed);
+      return;
+    }
+
+    // mode === 'submit'
+    const comp =
+      activeComponents.find((c) => c.kind === 'submitApproval' && c.id === compId) ||
+      activeComponents.find((c) => c.kind === 'submitApproval');
+    if (comp) {
+      updateComponent(comp.id, { statusText: 'Pending', submittedComment: trimmed });
+    }
+    const approvalStepIdx = steps.findIndex((s) => s.type === 'approval');
+    const explicitTarget =
+      comp?.targetStepIdx !== undefined && comp?.targetStepIdx !== ''
+        ? Number(comp.targetStepIdx)
+        : null;
+    const targetIdx =
+      explicitTarget !== null
+        ? clamp(explicitTarget, 0, steps.length - 1)
+        : approvalStepIdx >= 0
+          ? approvalStepIdx
+          : safeSelectedIdx;
+
+    const recordTitle =
+      activeStep?.data?.opptyName ||
+      activeStep?.data?.accountName ||
+      activeStep?.data?.recordName ||
+      'Record';
+
+    setNotifications((prev) => [
+      {
+        id: nextUid('notif'),
+        type: 'approval',
+        title: comp?.notifTitle || `Approval Request: ${recordTitle}`,
+        body: trimmed || `New approval request submitted for ${recordTitle}.`,
+        time: 'Just now',
+        unread: true,
+        targetStepIdx: targetIdx
+      },
+      ...prev
+    ]);
+
+    if (approvalStepIdx >= 0 && trimmed) {
+      setSteps((prev) => {
+        const copy = [...prev];
+        const ap = copy[approvalStepIdx];
+        if (ap?.type === 'approval') {
+          copy[approvalStepIdx] = {
+            ...ap,
+            data: { ...ap.data, submissionComments: trimmed, status: 'Pending' }
+          };
+        }
+        return copy;
+      });
+    }
+
+    showToast(comp?.submitToast || 'Record submitted for approval.');
+    if (explicitTarget !== null) {
+      selectStep(targetIdx);
+    }
   };
 
   // Presenter Rail & Stage Interactions
@@ -860,6 +1026,20 @@ export default function App() {
 
     if (!e.target.closest('.notif-dropdown') && !e.target.closest('[data-open-notifications]')) {
       setNotifOpen(false);
+    }
+
+    const submitApprovalEl = e.target.closest('[data-open-submit-approval]');
+    if (submitApprovalEl) {
+      e.preventDefault();
+      openSubmitApprovalModal(submitApprovalEl.getAttribute('data-open-submit-approval'));
+      return;
+    }
+
+    const approvalModalEl = e.target.closest('[data-open-approval-modal]');
+    if (approvalModalEl) {
+      e.preventDefault();
+      openApproverDecisionModal(approvalModalEl.getAttribute('data-open-approval-modal'));
+      return;
     }
 
     const approvalBtn = e.target.closest('[data-approval-decision]');
@@ -1081,6 +1261,12 @@ export default function App() {
           onMarkAllNotificationsRead={markAllNotificationsRead}
           onClickNotification={handleClickNotification}
           onApprovalCommentChange={(val) => updateField('approverComments', val)}
+          approvalModal={approvalModal}
+          onApprovalModalCommentChange={(val) =>
+            setApprovalModal((prev) => (prev ? { ...prev, comment: val } : prev))
+          }
+          onCloseApprovalModal={() => setApprovalModal(null)}
+          onConfirmApprovalModal={confirmApprovalModal}
           onSelectStep={selectStep}
           onAddHotspot={() => addHotspotAt(24, 180)}
           onStageClick={handleStageClick}
@@ -1111,6 +1297,7 @@ export default function App() {
           >
             {inspectorTab === 'fields' && (
               <FieldsTab
+                steps={steps}
                 activeStep={activeStep}
                 activeSchema={activeSchema}
                 isRecordPage={isRecordPage}
@@ -1151,12 +1338,17 @@ export default function App() {
                 onAddApprovalHistoryRow={addApprovalHistoryRow}
                 onUpdateApprovalHistoryRow={updateApprovalHistoryRow}
                 onRemoveApprovalHistoryRow={removeApprovalHistoryRow}
+                onAddHomeWidget={addHomeWidget}
+                onUpdateHomeWidget={updateHomeWidget}
+                onRemoveHomeWidget={removeHomeWidget}
+                onMoveHomeWidget={moveHomeWidget}
                 onImageUpload={handleImageUpload}
               />
             )}
 
             {inspectorTab === 'components' && (
               <ComponentsTab
+                steps={steps}
                 activeComponents={activeComponents}
                 isCollapsed={isCollapsed}
                 toggleSection={toggleSection}

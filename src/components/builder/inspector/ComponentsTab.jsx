@@ -1,6 +1,8 @@
+import { getStepTitlePreview } from '../../../utils/builderHelpers.js';
 import { Icon } from '../../ui/Icons.jsx';
 
 export default function ComponentsTab({
+  steps = [],
   activeComponents,
   isCollapsed,
   toggleSection,
@@ -28,6 +30,20 @@ export default function ComponentsTab({
       desc: 'Template daftar Task, Call, & Email',
       bg: '#3ba755',
       icon: Icon.timeline
+    },
+    {
+      kind: 'dashboard',
+      title: 'Dashboard (Charts)',
+      desc: 'Widget Gauge, Funnel, Donut, Bar + link Report',
+      bg: '#5867e8',
+      icon: Icon.chart
+    },
+    {
+      kind: 'submitApproval',
+      title: 'Submit for Approval',
+      desc: 'Kartu Approval History + Modal Comments',
+      bg: '#50cc7a',
+      icon: Icon.approval
     },
     {
       kind: 'customHtml',
@@ -366,6 +382,282 @@ export default function ComponentsTab({
                           />
                         </div>
                       ))}
+                    </div>
+                  )}
+
+                  {comp.kind === 'dashboard' && (
+                    <div className="space-y-2.5">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#334155] mb-1">
+                          Judul Dashboard
+                        </label>
+                        <input
+                          type="text"
+                          value={comp.dashboardTitle || ''}
+                          onChange={(e) =>
+                            onUpdateComponent(comp.id, { dashboardTitle: e.target.value })
+                          }
+                          className="w-full bg-white border border-[#cbd5e1] rounded px-2 py-1 text-xs text-[#0f172a] outline-none"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <input
+                          type="text"
+                          value={comp.viewingAs || ''}
+                          placeholder="Viewing as"
+                          onChange={(e) =>
+                            onUpdateComponent(comp.id, { viewingAs: e.target.value })
+                          }
+                          className="bg-white border border-[#cbd5e1] rounded px-2 py-1 text-[11px] text-[#0f172a] outline-none min-w-0"
+                        />
+                        <input
+                          type="text"
+                          value={comp.asOfText || ''}
+                          placeholder="As of..."
+                          onChange={(e) =>
+                            onUpdateComponent(comp.id, { asOfText: e.target.value })
+                          }
+                          className="bg-white border border-[#cbd5e1] rounded px-2 py-1 text-[11px] text-[#0f172a] outline-none min-w-0"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-[11px] font-semibold text-[#334155]">
+                          Chart Widgets ({comp.widgets?.length || 0})
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {[2, 3].map((c) => (
+                            <button
+                              key={c}
+                              type="button"
+                              onClick={() => onUpdateComponent(comp.id, { columns: c })}
+                              className={`px-1.5 py-0.5 rounded text-[9.5px] font-semibold border cursor-pointer ${
+                                (Number(comp.columns) || 3) === c
+                                  ? 'bg-[#032d60] text-white border-[#032d60]'
+                                  : 'bg-white text-[#334155] border-[#cbd5e1]'
+                              }`}
+                            >
+                              {c} Col
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateComponent(comp.id, {
+                                widgets: [
+                                  ...(comp.widgets || []),
+                                  {
+                                    id: `w-${(comp.widgets?.length || 0) + 1}`,
+                                    title: 'New Chart',
+                                    chartType: 'vbar',
+                                    span: 1,
+                                    metricValue: '40B',
+                                    metricMax: 'Sum of Amount',
+                                    dataText: 'Q1 | 18\nQ2 | 32\nQ3 | 27\nQ4 | 40',
+                                    reportLabel: 'View Report',
+                                    targetStepIdx: ''
+                                  }
+                                ]
+                              })
+                            }
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold bg-[#0176d3] text-white px-2 py-0.5 rounded cursor-pointer"
+                          >
+                            {Icon.plus}
+                            <span>Widget</span>
+                          </button>
+                        </div>
+                      </div>
+                      {(comp.widgets || []).map((w, wIdx) => (
+                        <div
+                          key={w.id || wIdx}
+                          className="p-2 rounded bg-[#f8fafc] border border-[#e2e8f0] space-y-1.5"
+                        >
+                          <div className="flex items-center gap-1">
+                            <input
+                              type="text"
+                              value={w.title}
+                              placeholder="Judul Widget"
+                              onChange={(e) => {
+                                const next = [...(comp.widgets || [])];
+                                next[wIdx] = { ...next[wIdx], title: e.target.value };
+                                onUpdateComponent(comp.id, { widgets: next });
+                              }}
+                              className="flex-1 bg-white border border-[#cbd5e1] rounded px-2 py-1 text-[11px] font-semibold text-[#032d60] outline-none min-w-0"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onUpdateComponent(comp.id, {
+                                  widgets: (comp.widgets || []).filter((_, i) => i !== wIdx)
+                                })
+                              }
+                              className="w-6 h-6 rounded hover:bg-red-50 text-red-500 flex items-center justify-center cursor-pointer shrink-0"
+                            >
+                              {Icon.trash}
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            <select
+                              value={w.chartType || 'gauge'}
+                              onChange={(e) => {
+                                const next = [...(comp.widgets || [])];
+                                next[wIdx] = { ...next[wIdx], chartType: e.target.value };
+                                onUpdateComponent(comp.id, { widgets: next });
+                              }}
+                              className="bg-white border border-[#cbd5e1] rounded px-1 py-1 text-[10px] font-semibold text-[#032d60] outline-none"
+                            >
+                              <option value="kpi">KPI Metric</option>
+                              <option value="gauge">Gauge</option>
+                              <option value="funnel">Funnel</option>
+                              <option value="donut">Donut</option>
+                              <option value="table">Table</option>
+                              <option value="vbar">Vertical Bar</option>
+                              <option value="hbar">Leaderboard</option>
+                            </select>
+                            <select
+                              value={Number(w.span) || 1}
+                              onChange={(e) => {
+                                const next = [...(comp.widgets || [])];
+                                next[wIdx] = { ...next[wIdx], span: Number(e.target.value) };
+                                onUpdateComponent(comp.id, { widgets: next });
+                              }}
+                              className="bg-white border border-[#cbd5e1] rounded px-1 py-1 text-[10px] text-[#334155] outline-none"
+                            >
+                              <option value={1}>1 Kolom</option>
+                              <option value={2}>2 Kolom</option>
+                              <option value={3}>3 Kolom</option>
+                            </select>
+                            <input
+                              type="text"
+                              value={w.metricValue || ''}
+                              placeholder="Nilai Utama"
+                              onChange={(e) => {
+                                const next = [...(comp.widgets || [])];
+                                next[wIdx] = { ...next[wIdx], metricValue: e.target.value };
+                                onUpdateComponent(comp.id, { widgets: next });
+                              }}
+                              className="bg-white border border-[#cbd5e1] rounded px-1.5 py-1 text-[10px] text-[#0f172a] outline-none min-w-0"
+                            />
+                          </div>
+                          <textarea
+                            rows={2}
+                            value={w.dataText || ''}
+                            placeholder={'1 baris = Label | Nilai'}
+                            onChange={(e) => {
+                              const next = [...(comp.widgets || [])];
+                              next[wIdx] = { ...next[wIdx], dataText: e.target.value };
+                              onUpdateComponent(comp.id, { widgets: next });
+                            }}
+                            className="w-full bg-white border border-[#cbd5e1] rounded px-2 py-1 text-[10.5px] font-mono text-[#0f172a] outline-none resize-y"
+                          />
+                          <select
+                            value={
+                              w.targetStepIdx !== undefined && w.targetStepIdx !== ''
+                                ? String(w.targetStepIdx)
+                                : ''
+                            }
+                            onChange={(e) => {
+                              const next = [...(comp.widgets || [])];
+                              next[wIdx] = {
+                                ...next[wIdx],
+                                targetStepIdx: e.target.value === '' ? '' : Number(e.target.value)
+                              };
+                              onUpdateComponent(comp.id, { widgets: next });
+                            }}
+                            className="w-full bg-white border border-[#cbd5e1] rounded px-2 py-1 text-[10px] text-[#0f172a] outline-none"
+                          >
+                            <option value="">View Report → (Belum ditautkan)</option>
+                            {steps.map((st, sIdx) => (
+                              <option key={sIdx} value={String(sIdx)}>
+                                View Report → Step {sIdx + 1}: {getStepTitlePreview(st).slice(0, 22)}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {comp.kind === 'submitApproval' && (
+                    <div className="space-y-2.5">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#334155] mb-1">
+                          Teks Tombol
+                        </label>
+                        <input
+                          type="text"
+                          value={comp.buttonLabel || 'Submit for Approval'}
+                          onChange={(e) =>
+                            onUpdateComponent(comp.id, { buttonLabel: e.target.value })
+                          }
+                          className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded px-2 py-1 text-xs text-[#0f172a] outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#334155] mb-1">
+                          Judul Modal
+                        </label>
+                        <input
+                          type="text"
+                          value={comp.modalTitle || 'Submit for Approval'}
+                          onChange={(e) =>
+                            onUpdateComponent(comp.id, { modalTitle: e.target.value })
+                          }
+                          className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded px-2 py-1 text-xs text-[#0f172a] outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#334155] mb-1">
+                          Default Comments (di Modal)
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={comp.defaultComment || ''}
+                          placeholder="Teks komentar awal saat modal terbuka..."
+                          onChange={(e) =>
+                            onUpdateComponent(comp.id, { defaultComment: e.target.value })
+                          }
+                          className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded px-2 py-1 text-xs text-[#0f172a] outline-none resize-y"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#334155] mb-1">
+                          Judul Notifikasi Lonceng (Bell)
+                        </label>
+                        <input
+                          type="text"
+                          value={comp.notifTitle || ''}
+                          placeholder="Approval Request: Discount 15%..."
+                          onChange={(e) =>
+                            onUpdateComponent(comp.id, { notifTitle: e.target.value })
+                          }
+                          className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded px-2 py-1 text-xs text-[#0f172a] outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#334155] mb-1">
+                          Setelah Klik Submit
+                        </label>
+                        <select
+                          value={
+                            comp.targetStepIdx !== undefined && comp.targetStepIdx !== ''
+                              ? String(comp.targetStepIdx)
+                              : ''
+                          }
+                          onChange={(e) =>
+                            onUpdateComponent(comp.id, {
+                              targetStepIdx: e.target.value === '' ? '' : Number(e.target.value)
+                            })
+                          }
+                          className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded px-2 py-1 text-xs text-[#0f172a] outline-none"
+                        >
+                          <option value="">Tetap di halaman (munculkan Notif Bell)</option>
+                          {steps.map((st, sIdx) => (
+                            <option key={sIdx} value={String(sIdx)}>
+                              Loncat → Step {sIdx + 1}: {getStepTitlePreview(st).slice(0, 22)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                   )}
 
