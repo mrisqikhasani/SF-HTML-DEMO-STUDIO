@@ -61,17 +61,17 @@ export default function HtmlEditorModal({
       }}
       className="fixed inset-0 bg-[#031936]/65 backdrop-blur-[2px] z-[200] flex items-center justify-center p-4 sm:p-6 select-text"
     >
-      <div className="w-full max-w-6xl h-[84vh] bg-white rounded-2xl border border-[#cbd5e1] shadow-[0_24px_60px_rgba(3,25,54,0.4)] flex flex-col overflow-hidden">
-        {/* Modal Header */}
-        <div className="px-4 py-3 bg-gradient-to-r from-[#032d60] to-[#0b3b75] text-white flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+      <div className="w-full max-w-6xl h-[84vh] bg-white rounded-[10px] border border-[#E2E8F0] shadow-[0_16px_44px_rgba(15,23,42,0.28)] flex flex-col overflow-hidden">
+        {/* Modal Header (#0F1115 Studio Chrome) */}
+        <div className="px-3.5 py-2.5 bg-[#0F1115] text-white flex items-center justify-between gap-3 shrink-0 border-b border-white/10">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-7 h-7 rounded-[5px] bg-[#0176D3] flex items-center justify-center shrink-0">
               {Icon.code}
             </span>
             <div className="min-w-0">
-              <div className="text-sm font-bold truncate">{title}</div>
-              <div className="text-[10.5px] text-blue-200">
-                {lineCount} lines &middot; {value.length} chars &middot; Live WYSIWYG sync
+              <div className="text-[13px] font-semibold tracking-[-0.01em] truncate">{title}</div>
+              <div className="font-studio-mono text-[10.5px] text-[#94A3B8]">
+                {lineCount} lines · {value.length} chars · live sync
               </div>
             </div>
           </div>

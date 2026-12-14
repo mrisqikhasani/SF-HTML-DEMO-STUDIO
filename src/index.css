@@ -1,4 +1,4 @@
-/* Base Reset & Enterprise Lightning Builder Surface System */
+/* Salesforce Demo Studio — Authoring Tool Design System (DESIGN.md) */
 *,
 *::before,
 *::after {
@@ -6,19 +6,20 @@
 }
 
 :root {
-  --builder-bg: #eef2f7;
-  --builder-surface: #ffffff;
-  --builder-surface-subtle: #f8fafc;
-  --builder-border: #dce3ee;
-  --builder-border-strong: #c5d1e2;
-  --builder-navy-from: #032d60;
-  --builder-navy-to: #053b7a;
-  --builder-accent: #0176d3;
-  --builder-accent-hover: #015ba3;
-  --builder-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(3, 45, 96, 0.04);
-  --builder-shadow-md: 0 4px 12px rgba(3, 45, 96, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
-  --builder-shadow-lg: 0 16px 40px -8px rgba(3, 45, 96, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
-  --builder-shadow-glow: 0 4px 14px rgba(1, 118, 211, 0.28);
+  --bg-app: #0f1115;
+  --bg-panel: #ffffff;
+  --bg-panel-subtle: #f8fafc;
+  --bg-canvas-well: #e2e8f0;
+  --border-hairline: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --accent-primary: #0176d3;
+  --accent-primary-hover: #015ba3;
+  --accent-soft: #eff6ff;
+  --status-hotspot: #066afe;
+  --status-saved: #16a34a;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 html,
@@ -29,15 +30,14 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
-  font-size: 14px;
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  color: #181818;
-  background-color: var(--builder-bg);
+  font-size: 13px;
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  background-color: var(--bg-canvas-well);
   text-align: left;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Builder form controls follow the builder font */
 button,
 input,
 select,
@@ -45,79 +45,99 @@ textarea {
   font-family: inherit;
 }
 
-/* Layered Top Bar with subtle depth gradient */
-.builder-topbar {
-  background: linear-gradient(180deg, #043672 0%, #032d60 65%, #02244d 100%);
-  box-shadow: 0 2px 10px rgba(2, 26, 56, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+.font-studio-mono {
+  font-family: var(--font-mono);
 }
 
-/* Sidebars with subtle surface gradient & soft elevation */
+/* Top Bar: Compact 44px dark studio chrome (#0F1115) */
+.builder-topbar {
+  background-color: var(--bg-app);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Flat white studio rails separated by 1px hairline borders */
 .builder-sidebar-left {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafd 100%);
-  box-shadow: 2px 0 12px rgba(3, 45, 96, 0.05);
+  background-color: var(--bg-panel);
+  border-right: 1px solid var(--border-hairline);
 }
 
 .builder-sidebar-right {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafd 100%);
-  box-shadow: -2px 0 12px rgba(3, 45, 96, 0.05);
+  background-color: var(--bg-panel);
+  border-left: 1px solid var(--border-hairline);
 }
 
-/* Builder Component Cards with subtle gradient & layered shadow */
+/* Tool-First Compact Cards (no decorative gradients or hover bounce) */
 .builder-card {
-  background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
-  border: 1px solid var(--builder-border);
-  box-shadow: var(--builder-shadow-sm);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease, background 0.16s ease;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  transition: border-color 0.12s ease, background-color 0.12s ease;
 }
 
 .builder-card:hover {
-  border-color: #93c5fd;
-  box-shadow: var(--builder-shadow-md);
-  transform: translateY(-1px);
+  border-color: #cbd5e1;
+  background-color: var(--bg-panel-subtle);
 }
 
 .builder-card-active {
-  background: linear-gradient(180deg, #f0f7ff 0%, #e6f2ff 100%);
-  border: 1px solid #0176d3;
-  box-shadow: 0 4px 12px rgba(1, 118, 211, 0.14), inset 3px 0 0 #0176d3;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-primary);
 }
 
-/* Inspector Accordion Card */
+/* Inspector Accordion Section */
 .inspector-card {
-  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
-  border: 1px solid var(--builder-border);
-  box-shadow: 0 2px 6px rgba(3, 45, 96, 0.04);
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
 }
 
 .inspector-card-header {
-  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  background-color: var(--bg-panel-subtle);
 }
 
-/* Primary CTA gradient button */
+/* Flat Authoritative Primary Action Button */
 .builder-btn-primary {
-  background: linear-gradient(180deg, #1b96ff 0%, #0176d3 100%);
-  box-shadow: 0 2px 8px rgba(1, 118, 211, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  background-color: var(--accent-primary);
+  transition: background-color 0.12s ease;
 }
 
 .builder-btn-primary:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 4px 12px rgba(1, 118, 211, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background-color: var(--accent-primary-hover);
 }
 
-/* Subtle Lightning App Builder Canvas Backdrop */
+/* Clean Studio Canvas Well (#E2E8F0) */
 .builder-canvas-bg {
-  background-color: #e9eef5;
-  background-image:
-    radial-gradient(circle at 50% 0%, rgba(1, 118, 211, 0.06), transparent 55%),
-    radial-gradient(#c7d3e3 1px, transparent 1px);
-  background-size: 100% 100%, 18px 18px;
+  background-color: var(--bg-canvas-well);
 }
 
-/* Elevated Salesforce Browser Frame */
+/* Crisp Isolated Salesforce Preview Frame */
 .builder-stage-frame {
-  box-shadow: var(--builder-shadow-lg);
-  border: 1px solid rgba(3, 45, 96, 0.14);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+/* Compact Builder Inputs (30px height, 5px radius per DESIGN.md) */
+.builder-sidebar-right input[type='text'],
+.builder-sidebar-right input[type='number'],
+.builder-sidebar-right select {
+  height: 30px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  border-color: var(--border-hairline);
+  background-color: var(--bg-panel-subtle);
+  color: var(--text-primary);
+}
+
+.builder-sidebar-right input[type='text']:focus,
+.builder-sidebar-right input[type='number']:focus,
+.builder-sidebar-right select:focus,
+.builder-sidebar-right textarea:focus {
+  background-color: var(--bg-panel);
+  border-color: var(--accent-primary);
+}
+
+.builder-sidebar-right textarea {
+  border-radius: 5px;
+  font-size: 12.5px;
+  border-color: var(--border-hairline);
 }
 
 /* Drag & Drop Hotspot (Highlight Box / Inline Link & Dot) on Canvas */
@@ -131,8 +151,8 @@ textarea {
 .canvas-hotspot-box {
   width: 100%;
   height: 100%;
-  border-radius: 6px;
-  border: 2px solid #066afe;
+  border-radius: 5px;
+  border: 2px solid var(--status-hotspot);
   background: rgba(6, 106, 254, 0.08);
   animation: builderBoxPulse 1.8s infinite;
   transition: background 0.15s ease;
@@ -149,69 +169,67 @@ textarea {
   left: -9px;
   width: 18px;
   height: 18px;
-  border-radius: 999px;
-  background: #0176d3;
+  border-radius: 4px;
+  background: var(--accent-primary);
   color: #ffffff;
-  border: 2px solid #ffffff;
-  font-size: 9px;
-  font-weight: 700;
+  border: 1.5px solid #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(1, 118, 211, 0.4);
   pointer-events: none;
 }
 
 .canvas-hotspot-resize {
   position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: #0176d3;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(3, 45, 96, 0.35);
+  right: -5px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--accent-primary);
+  border: 1.5px solid #ffffff;
   cursor: nwse-resize;
   z-index: 60;
 }
 
 @keyframes builderBoxPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(6, 106, 254, 0.55);
+    box-shadow: 0 0 0 0 rgba(6, 106, 254, 0.5);
   }
-
   70% {
-    box-shadow: 0 0 0 9px rgba(6, 106, 254, 0);
+    box-shadow: 0 0 0 8px rgba(6, 106, 254, 0);
   }
-
   100% {
     box-shadow: 0 0 0 0 rgba(6, 106, 254, 0);
   }
 }
 
 .canvas-hotspot-beacon {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
-  background: radial-gradient(circle at 35% 35%, #38bdf8 0%, #0176d3 70%, #032d60 100%);
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 3px 10px rgba(1, 118, 211, 0.45);
+  background: var(--status-hotspot);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(6, 106, 254, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
   position: relative;
 }
 
 .canvas-hotspot-beacon::after {
   content: '';
   position: absolute;
-  inset: -6px;
+  inset: -5px;
   border-radius: 999px;
-  border: 2px solid rgba(1, 118, 211, 0.55);
+  border: 2px solid rgba(6, 106, 254, 0.5);
   animation: builderHotspotPulse 1.8s infinite;
   pointer-events: none;
 }
@@ -221,22 +239,20 @@ textarea {
     transform: scale(0.85);
     opacity: 0.9;
   }
-
   70% {
-    transform: scale(1.45);
+    transform: scale(1.4);
     opacity: 0;
   }
-
   100% {
-    transform: scale(1.45);
+    transform: scale(1.4);
     opacity: 0;
   }
 }
 
 /* Crisp thin scrollbars for sidebars */
 .builder-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 .builder-scroll::-webkit-scrollbar-track {
@@ -250,4 +266,11 @@ textarea {
 
 .builder-scroll::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-hotspot-box,
+  .canvas-hotspot-beacon::after {
+    animation: none;
+  }
 }

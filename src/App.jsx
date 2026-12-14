@@ -44,9 +44,11 @@ import { exportDemoToSingleHtml } from './utils/exportHtml.js';
 
 export default function App() {
   const saved = useMemo(() => loadSavedState(), []);
+  const [projectName, setProjectName] = useState(saved?.projectName || 'B2B Sales Demo');
   const [appName, setAppName] = useState(saved?.appName || 'Sales');
   const [avatarInitials, setAvatarInitials] = useState(saved?.avatarInitials || 'AS');
   const [steps, setSteps] = useState(saved?.steps || createDefaultSteps);
+  const [folders, setFolders] = useState(Array.isArray(saved?.folders) ? saved.folders : []);
   const [quickGlobalBtnLabel, setQuickGlobalBtnLabel] = useState('New Case');
   const [presenter, setPresenter] = useState({ ...DEFAULT_PRESENTER, ...(saved?.presenter || {}) });
   const [tabRoutes, setTabRoutes] = useState(saved?.tabRoutes || {});
@@ -130,6 +132,7 @@ export default function App() {
         localStorage.setItem(
           STORAGE_KEY,
           JSON.stringify({
+            projectName,
             appName,
             avatarInitials,
             presenter,
@@ -137,6 +140,7 @@ export default function App() {
             launcherApps,
             searchItems,
             notifications,
+            folders,
             steps
           })
         );
@@ -152,6 +156,7 @@ export default function App() {
     };
   }, [
     autoSaveEnabled,
+    projectName,
     appName,
     avatarInitials,
     presenter,
@@ -159,6 +164,7 @@ export default function App() {
     launcherApps,
     searchItems,
     notifications,
+    folders,
     steps
   ]);
 
@@ -167,6 +173,7 @@ export default function App() {
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          projectName,
           appName,
           avatarInitials,
           presenter,
@@ -174,6 +181,7 @@ export default function App() {
           launcherApps,
           searchItems,
           notifications,
+          folders,
           steps
         })
       );
@@ -195,6 +203,7 @@ export default function App() {
           localStorage.setItem(
             STORAGE_KEY,
             JSON.stringify({
+              projectName,
               appName,
               avatarInitials,
               presenter,
@@ -202,6 +211,7 @@ export default function App() {
               launcherApps,
               searchItems,
               notifications,
+              folders,
               steps
             })
           );
@@ -217,12 +227,13 @@ export default function App() {
     };
     window.addEventListener('keydown', onSaveKey);
     return () => window.removeEventListener('keydown', onSaveKey);
-  }, [appName, avatarInitials, presenter, tabRoutes, launcherApps, searchItems, notifications, steps]);
+  }, [projectName, appName, avatarInitials, presenter, tabRoutes, launcherApps, searchItems, notifications, folders, steps]);
 
   const handleSaveSnapshot = (name) => {
     const snapshot = {
       id: nextUid('proj'),
       name,
+      projectName: name,
       savedAt: Date.now(),
       appName,
       avatarInitials,
@@ -231,6 +242,7 @@ export default function App() {
       launcherApps,
       searchItems,
       notifications,
+      folders,
       steps
     };
     const next = [snapshot, ...savedProjects.filter((p) => p.name !== name)].slice(0, 15);
@@ -245,6 +257,7 @@ export default function App() {
 
   const handleLoadSnapshot = (proj) => {
     if (!proj || !Array.isArray(proj.steps) || proj.steps.length === 0) return;
+    setProjectName(proj.projectName || proj.name || 'B2B Sales Demo');
     setAppName(proj.appName || 'Sales');
     setAvatarInitials(proj.avatarInitials || 'AS');
     setPresenter({ ...DEFAULT_PRESENTER, ...(proj.presenter || {}) });
@@ -258,6 +271,7 @@ export default function App() {
     setNotifications(
       Array.isArray(proj.notifications) ? proj.notifications : DEFAULT_NOTIFICATIONS
     );
+    setFolders(Array.isArray(proj.folders) ? proj.folders : []);
     setSteps(proj.steps);
     selectStep(0);
     showToast(`Project "${proj.name}" dimuat`);
@@ -441,6 +455,41 @@ export default function App() {
     [copy[idx], copy[target]] = [copy[target], copy[idx]];
     setSteps(copy);
     setSelectedIdx(target);
+  };
+
+  const reorderStep = (fromIdx, toIdx, targetFolderId = null) => {
+    if (fromIdx < 0 || fromIdx >= steps.length) return;
+    const clampedTo = clamp(toIdx, 0, steps.length - 1);
+    const copy = [...steps];
+    const [moved] = copy.splice(fromIdx, 1);
+    const updatedMoved = { ...moved, folderId: targetFolderId || undefined };
+    if (!targetFolderId) delete updatedMoved.folderId;
+    copy.splice(clampedTo, 0, updatedMoved);
+    setSteps(copy);
+    setSelectedIdx(clampedTo);
+  };
+
+  const addFolder = () => {
+    const id = nextUid('fld');
+    setFolders((prev) => [...prev, { id, name: `Sub Flow ${prev.length + 1}` }]);
+    showToast('Folder baru ditambahkan — drag page ke dalam folder');
+  };
+
+  const renameFolder = (folderId, name) => {
+    setFolders((prev) => prev.map((f) => (f.id === folderId ? { ...f, name } : f)));
+  };
+
+  const removeFolder = (folderId) => {
+    setFolders((prev) => prev.filter((f) => f.id !== folderId));
+    setSteps((prev) =>
+      prev.map((s) => {
+        if (s.folderId !== folderId) return s;
+        const copy = { ...s };
+        delete copy.folderId;
+        return copy;
+      })
+    );
+    showToast('Folder dihapus (semua page dipindahkan ke root)');
   };
 
   // Dynamic Custom Fields & Highlights Fields
@@ -1264,25 +1313,43 @@ export default function App() {
       tabRoutes,
       launcherApps,
       searchItems,
-      notifications
+      notifications,
+      projectName
     );
-    showToast('Single HTML exported successfully');
+    showToast(`Exported "${projectName || appName}" HTML`);
   };
 
   const handleSaveJson = () => {
     const payload = JSON.stringify(
-      { appName, avatarInitials, presenter, tabRoutes, launcherApps, searchItems, notifications, steps },
+      {
+        projectName,
+        appName,
+        avatarInitials,
+        presenter,
+        tabRoutes,
+        launcherApps,
+        searchItems,
+        notifications,
+        folders,
+        steps
+      },
       null,
       2
     );
+    const slug =
+      (projectName || appName || 'salesforce-demo')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'salesforce-demo';
     const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${(appName || 'salesforce').toLowerCase().replace(/\s+/g, '-')}-project.json`;
+    a.download = `${slug}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Project JSON saved');
+    showToast(`Saved "${slug}.json"`);
   };
 
   const handleImportJson = (e) => {
@@ -1296,6 +1363,7 @@ export default function App() {
           showToast('Invalid JSON project format');
           return;
         }
+        setProjectName(parsed.projectName || parsed.appName || file.name.replace(/\.json$/i, '') || 'B2B Sales Demo');
         setAppName(parsed.appName || 'Sales');
         setAvatarInitials(parsed.avatarInitials || 'AS');
         setPresenter({ ...DEFAULT_PRESENTER, ...(parsed.presenter || {}) });
@@ -1309,6 +1377,7 @@ export default function App() {
         setNotifications(
           Array.isArray(parsed.notifications) ? parsed.notifications : DEFAULT_NOTIFICATIONS
         );
+        setFolders(Array.isArray(parsed.folders) ? parsed.folders : []);
         setSteps(parsed.steps);
         selectStep(0);
         showToast(`Loaded "${parsed.appName || 'Demo'}"`);
@@ -1322,6 +1391,7 @@ export default function App() {
 
   const handleReset = () => {
     if (!window.confirm('Reset seluruh project kembali ke template awal?')) return;
+    setProjectName('B2B Sales Demo');
     setAppName('Sales');
     setAvatarInitials('AS');
     setPresenter(DEFAULT_PRESENTER);
@@ -1329,19 +1399,21 @@ export default function App() {
     setLauncherApps(DEFAULT_LAUNCHER_APPS);
     setSearchItems(DEFAULT_SEARCH_ITEMS);
     setNotifications(DEFAULT_NOTIFICATIONS);
+    setFolders([]);
     setSteps(createDefaultSteps());
     selectStep(0);
     showToast('Project reset to default');
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#eef2f7] text-[#181818] overflow-hidden select-none">
+    <div className="h-screen w-screen flex flex-col bg-[#E2E8F0] text-[#0F172A] overflow-hidden select-none">
       <style>{sldsCss}</style>
       <style>{railCss}</style>
 
       <TopBar
-        appName={appName}
-        onAppNameChange={setAppName}
+        projectName={projectName}
+        onProjectNameChange={setProjectName}
+        totalSteps={steps.length}
         isPlayMode={isPlayMode}
         onSetPlayMode={(play) => {
           setIsPlayMode(play);
@@ -1369,12 +1441,17 @@ export default function App() {
         {!isPlayMode && (
           <LeftSidebar
             steps={steps}
+            folders={folders}
             selectedIdx={safeSelectedIdx}
             onSelectStep={selectStep}
             onAddStep={addStep}
             onMoveStep={moveStep}
+            onReorderStep={reorderStep}
             onDuplicateStep={duplicateStep}
             onRemoveStep={removeStep}
+            onAddFolder={addFolder}
+            onRenameFolder={renameFolder}
+            onRemoveFolder={removeFolder}
             onAddHotspot={() => addHotspotAt(24, 180)}
             onDragHotspotStart={() => setDragPayloadType('hotspot')}
             onDragHotspotEnd={() => {
@@ -1607,7 +1684,7 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#032d60] text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg z-50 border border-white/15">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#0F1115] text-white text-[12px] font-medium px-3.5 py-2 rounded-[6px] shadow-[0_8px_24px_rgba(15,23,42,0.28)] z-50 border border-white/10">
           {toast}
         </div>
       )}

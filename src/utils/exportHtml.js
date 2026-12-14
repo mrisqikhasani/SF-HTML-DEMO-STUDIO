@@ -29,9 +29,16 @@ export function exportDemoToSingleHtml(
   tabRoutes = {},
   launcherApps = DEFAULT_LAUNCHER_APPS,
   searchItems = DEFAULT_SEARCH_ITEMS,
-  notifications = DEFAULT_NOTIFICATIONS
+  notifications = DEFAULT_NOTIFICATIONS,
+  projectName = ''
 ) {
-  const safeApp = escapeHtml(appName || 'Sales');
+  const displayProject = (projectName || appName || 'Salesforce Demo').trim();
+  const safeTitle = escapeHtml(displayProject);
+  const fileSlug =
+    displayProject
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'salesforce-demo';
   const customTabs = getCustomTabsFromSteps(steps);
   const railSteps = toRailSteps(steps);
   const railMeta = { ...DEFAULT_PRESENTER, ...(presenter || {}) };
@@ -111,7 +118,7 @@ export function exportDemoToSingleHtml(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'%3E%3Crect width='1000' height='1000' rx='220' fill='%230176d3'/%3E%3Cpath fill='%23ffffff' d='M611 200H442c-25 0-47 15-56 38L281 509c-8 20 7 41 28 41h172l-64 224c-6 21 20 35 34 18l263-312c17-19 3-50-23-50H561l114-184c12-20-2-46-26-46z'/%3E%3C/svg%3E">
-  <title>${safeApp} — Interactive Demo</title>
+  <title>${safeTitle} — Interactive Demo</title>
   <link href="https://db.onlinewebfonts.com/c/0fadaa21fcac88ceee0bb8da992c221b?family=Salesforce+Sans" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -193,7 +200,7 @@ export function exportDemoToSingleHtml(
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${(appName || 'salesforce').toLowerCase().replace(/\s+/g, '-')}-demo.html`;
+  a.download = `${fileSlug}.html`;
   a.click();
   URL.revokeObjectURL(url);
 }

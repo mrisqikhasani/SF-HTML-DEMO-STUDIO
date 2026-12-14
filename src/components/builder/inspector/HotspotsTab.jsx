@@ -13,15 +13,17 @@ export default function HotspotsTab({
 }) {
   return (
     <div className="space-y-3">
-      <div className="inspector-card p-3 rounded-lg bg-gradient-to-b from-[#f0f7ff] to-white border-[#bfdbfe]">
-        <div className="text-xs font-bold text-[#032d60] mb-1">Interactive Hotspots</div>
-        <p className="text-[11px] text-[#475569] leading-relaxed mb-2.5">
-          Seret area biru langsung di layar Salesforce untuk mengatur posisi &amp; ukurannya, lalu pilih step tujuan saat diklik.
+      <div className="inspector-card p-2.5 rounded-[6px] bg-[#F8FAFC] border-[#E2E8F0]">
+        <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B] mb-1">
+          Interactive Hotspots
+        </div>
+        <p className="text-[11.5px] text-[#64748B] leading-snug mb-2">
+          Seret area biru langsung di layar Salesforce untuk mengatur posisi &amp; ukuran, lalu pilih step tujuan.
         </p>
         <button
           type="button"
           onClick={onAddHotspot}
-          className="builder-btn-primary w-full inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold py-1.5 rounded-md cursor-pointer"
+          className="builder-btn-primary w-full h-[30px] inline-flex items-center justify-center gap-1.5 text-white text-[12px] font-semibold rounded-[5px] cursor-pointer"
         >
           {Icon.crosshair}
           <span>Add Hotspot Box</span>

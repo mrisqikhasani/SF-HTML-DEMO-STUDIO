@@ -3,8 +3,9 @@ import { formatSaveTime } from '../../utils/builderHelpers.js';
 import { Icon } from '../ui/Icons.jsx';
 
 export default function TopBar({
-  appName,
-  onAppNameChange,
+  projectName = 'B2B Sales Demo',
+  onProjectNameChange,
+  totalSteps = 0,
   isPlayMode,
   onSetPlayMode,
   zoom,
@@ -48,65 +49,55 @@ export default function TopBar({
 
   const statusConfig =
     saveStatus === 'saving'
-      ? { dot: 'bg-amber-400 animate-pulse', text: 'text-amber-200', label: 'Saving...' }
+      ? { dot: 'bg-amber-400 animate-pulse', text: 'text-amber-300', label: 'Saving...' }
       : saveStatus === 'error'
-        ? { dot: 'bg-red-400', text: 'text-red-300', label: 'Storage Full' }
+        ? { dot: 'bg-red-500', text: 'text-red-300', label: 'Storage Full' }
         : saveStatus === 'unsaved'
           ? { dot: 'bg-amber-300', text: 'text-amber-200', label: 'Unsaved' }
           : {
-              dot: 'bg-emerald-400',
-              text: 'text-emerald-300',
-              label: lastSavedAt ? `Saved · ${formatSaveTime(lastSavedAt)}` : 'Saved'
+              dot: 'bg-[#16A34A]',
+              text: 'text-[#94A3B8]',
+              label: lastSavedAt ? `Saved ${formatSaveTime(lastSavedAt)}` : 'Saved'
             };
 
   return (
-    <header className="builder-topbar h-[54px] text-white px-4 flex items-center justify-between gap-3 shrink-0 z-30">
-      {/* Left: Product Identity & Interactive Auto-Save Pill */}
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-[#1b96ff] to-[#0176d3] flex items-center justify-center shadow-[0_2px_8px_rgba(1,118,211,0.45)] text-white">
+    <header className="builder-topbar h-[44px] text-white px-3 flex items-center justify-between gap-2 shrink-0 z-30">
+      {/* Left: Studio Identity, Project Title & Step Counter */}
+      <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="w-6 h-6 rounded-[5px] bg-[#0176D3] flex items-center justify-center text-white p-1">
             {Icon.bolt}
           </div>
-          <div className="leading-tight">
-            <div className="text-[13px] font-bold tracking-tight text-white">
-              Salesforce Demo Studio
-            </div>
-            <div className="text-[10px] text-blue-200/90 flex items-center gap-1.5">
-              <span>Lightning Page Builder</span>
-              <button
-                type="button"
-                onClick={() => setSaveMenuOpen((v) => !v)}
-                title="Klik untuk pengaturan Auto-Save & Saved Projects (Ctrl+S)"
-                className={`inline-flex items-center gap-1 font-medium px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 cursor-pointer transition ${statusConfig.text}`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`} />
-                <span>{statusConfig.label}</span>
-              </button>
-            </div>
-          </div>
+          <span className="text-[13px] font-semibold tracking-[-0.01em] text-white whitespace-nowrap">
+            Salesforce Demo Studio
+          </span>
         </div>
 
-        <div className="h-5 w-px bg-white/15 hidden lg:block" />
+        <div className="h-4 w-px bg-white/10 hidden md:block" />
 
-        <div className="hidden lg:flex items-center gap-2">
-          <span className="text-[11px] text-blue-200/80">App</span>
+        <div className="hidden md:flex items-center gap-1.5">
           <input
             type="text"
-            value={appName}
-            onChange={(e) => onAppNameChange(e.target.value)}
-            className="w-28 bg-white/10 hover:bg-white/15 focus:bg-white focus:text-[#032d60] border border-white/15 rounded-md px-2.5 py-1 text-xs font-medium text-white outline-none transition"
+            value={projectName}
+            onChange={(e) => onProjectNameChange(e.target.value)}
+            placeholder="Nama Project..."
+            title="Nama Project (dipakai sebagai nama file saat Export HTML & Download JSON)"
+            className="w-44 h-[26px] bg-white/[0.06] hover:bg-white/[0.1] focus:bg-white focus:text-[#0F172A] border border-white/10 rounded-[5px] px-2 text-[12px] font-medium text-white outline-none transition"
           />
+          <span className="font-studio-mono text-[11px] text-[#94A3B8] px-1.5 py-0.5 rounded-[4px] bg-white/[0.05] border border-white/[0.08]">
+            {totalSteps} steps
+          </span>
         </div>
       </div>
 
       {/* Center: Mode & Zoom */}
-      <div className="flex items-center gap-2.5">
-        <div className="bg-[#021c3d]/90 p-0.5 rounded-lg flex items-center border border-white/10 shadow-inner">
+      <div className="flex items-center gap-2">
+        <div className="bg-white/[0.06] p-0.5 rounded-[6px] flex items-center border border-white/[0.08]">
           <button
             type="button"
             onClick={() => onSetPlayMode(false)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
-              !isPlayMode ? 'bg-white text-[#032d60] shadow-sm' : 'text-blue-200 hover:text-white'
+            className={`inline-flex items-center gap-1.5 px-2.5 h-[24px] rounded-[4px] text-[12px] font-medium transition cursor-pointer ${
+              !isPlayMode ? 'bg-white text-[#0F172A]' : 'text-[#94A3B8] hover:text-white'
             }`}
           >
             {Icon.edit}
@@ -115,8 +106,8 @@ export default function TopBar({
           <button
             type="button"
             onClick={() => onSetPlayMode(true)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
-              isPlayMode ? 'bg-[#0176d3] text-white shadow-sm' : 'text-blue-200 hover:text-white'
+            className={`inline-flex items-center gap-1.5 px-2.5 h-[24px] rounded-[4px] text-[12px] font-medium transition cursor-pointer ${
+              isPlayMode ? 'bg-[#0176D3] text-white' : 'text-[#94A3B8] hover:text-white'
             }`}
           >
             {Icon.play}
@@ -125,14 +116,14 @@ export default function TopBar({
         </div>
 
         {!isPlayMode && (
-          <div className="hidden md:flex items-center bg-[#021c3d]/90 rounded-lg border border-white/10 p-0.5 gap-0.5 text-[11px]">
+          <div className="hidden md:flex items-center bg-white/[0.06] rounded-[6px] border border-white/[0.08] p-0.5 gap-0.5 font-studio-mono text-[11px]">
             {[0.75, 0.85, 1].map((z) => (
               <button
                 key={z}
                 type="button"
                 onClick={() => onSetZoom(z)}
-                className={`px-2 py-0.5 rounded font-medium cursor-pointer transition ${
-                  zoom === z ? 'bg-white/20 text-white' : 'text-blue-200/80 hover:text-white'
+                className={`px-1.5 h-[22px] rounded-[4px] cursor-pointer transition ${
+                  zoom === z ? 'bg-white/15 text-white' : 'text-[#94A3B8] hover:text-white'
                 }`}
               >
                 {Math.round(z * 100)}%
@@ -142,8 +133,18 @@ export default function TopBar({
         )}
       </div>
 
-      {/* Right: Actions + Interactive Save Popover */}
+      {/* Right: Auto-Save Indicator & Actions */}
       <div className="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => setSaveMenuOpen((v) => !v)}
+          title="Status Auto-Save & Saved Projects (Ctrl+S)"
+          className={`hidden xl:inline-flex items-center gap-1.5 h-[28px] px-2 rounded-[5px] text-[11px] font-studio-mono bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] cursor-pointer transition ${statusConfig.text}`}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`} />
+          <span>{statusConfig.label}</span>
+        </button>
+
         <input
           ref={fileInputRef}
           type="file"
@@ -155,7 +156,7 @@ export default function TopBar({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           title="Import JSON Project"
-          className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer transition"
+          className="hidden sm:inline-flex items-center gap-1.5 h-[28px] px-2.5 rounded-[5px] text-[12px] font-medium bg-white/[0.06] hover:bg-white/[0.12] text-[#E2E8F0] border border-white/[0.08] cursor-pointer transition"
         >
           {Icon.upload}
           <span>Import</span>
@@ -166,43 +167,44 @@ export default function TopBar({
             type="button"
             onClick={() => setSaveMenuOpen((v) => !v)}
             title="Auto-Save, Saved Projects & JSON Backup"
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer transition"
+            className="hidden sm:inline-flex items-center gap-1.5 h-[28px] px-2.5 rounded-[5px] text-[12px] font-medium bg-white/[0.06] hover:bg-white/[0.12] text-[#E2E8F0] border border-white/[0.08] cursor-pointer transition"
           >
             {Icon.save}
             <span>Save</span>
             {savedProjects.length > 0 && (
-              <span className="bg-[#0176d3] text-white text-[9.5px] font-bold px-1.5 rounded-full">
+              <span className="font-studio-mono text-[10px] text-[#94A3B8] bg-white/10 px-1 rounded">
                 {savedProjects.length}
               </span>
             )}
           </button>
 
           {saveMenuOpen && (
-            <div className="absolute right-0 top-[calc(100%+8px)] w-80 bg-white text-[#0f172a] rounded-xl border border-[#cbd5e1] shadow-[0_18px_42px_rgba(3,45,96,0.24)] overflow-hidden z-50">
-              {/* Auto-Save Toggle & Save Now */}
-              <div className="p-3 bg-gradient-to-b from-[#f8fafc] to-white border-b border-[#e5ebf3] space-y-2.5">
+            <div className="absolute right-0 top-[calc(100%+6px)] w-80 bg-white text-[#0F172A] rounded-[8px] border border-[#E2E8F0] shadow-[0_8px_24px_rgba(15,23,42,0.16)] overflow-hidden z-50">
+              <div className="p-3 bg-[#F8FAFC] border-b border-[#E2E8F0] space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-xs font-bold text-[#032d60]">Auto-Save Workspace</div>
-                    <div className="text-[10px] text-[#64748b]">
+                    <div className="text-[12px] font-semibold text-[#0F172A]">
+                      Auto-Save Workspace
+                    </div>
+                    <div className="text-[11px] text-[#64748B] font-studio-mono">
                       {saveStatus === 'saving'
-                        ? 'Menyimpan perubahan...'
+                        ? 'Saving...'
                         : lastSavedAt
-                          ? `Terakhir tersimpan ${formatSaveTime(lastSavedAt)}`
-                          : 'Tersimpan otomatis di browser'}
+                          ? `Saved ${formatSaveTime(lastSavedAt)}`
+                          : 'Ready'}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={onToggleAutoSave}
-                    className={`w-10 h-5 rounded-full p-0.5 transition cursor-pointer ${
-                      autoSaveEnabled ? 'bg-[#2e844a]' : 'bg-[#cbd5e1]'
+                    className={`w-9 h-5 rounded-full p-0.5 transition cursor-pointer ${
+                      autoSaveEnabled ? 'bg-[#16A34A]' : 'bg-[#CBD5E1]'
                     }`}
                     title={autoSaveEnabled ? 'Matikan Auto-Save' : 'Aktifkan Auto-Save'}
                   >
                     <span
-                      className={`block w-4 h-4 rounded-full bg-white shadow transition-transform ${
-                        autoSaveEnabled ? 'translate-x-5' : 'translate-x-0'
+                      className={`block w-4 h-4 rounded-full bg-white transition-transform ${
+                        autoSaveEnabled ? 'translate-x-4' : 'translate-x-0'
                       }`}
                     />
                   </button>
@@ -211,10 +213,8 @@ export default function TopBar({
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
-                    onClick={() => {
-                      onSaveNow();
-                    }}
-                    className="py-1.5 px-2 rounded-md text-[11px] font-semibold bg-[#0176d3] hover:bg-[#015ba3] text-white cursor-pointer transition"
+                    onClick={onSaveNow}
+                    className="h-[28px] px-2 rounded-[5px] text-[11.5px] font-medium bg-[#0176D3] hover:bg-[#015BA3] text-white cursor-pointer transition"
                   >
                     Save Now (Ctrl+S)
                   </button>
@@ -224,17 +224,16 @@ export default function TopBar({
                       onSaveJson();
                       setSaveMenuOpen(false);
                     }}
-                    className="py-1.5 px-2 rounded-md text-[11px] font-semibold bg-white hover:bg-[#f0f7ff] text-[#032d60] border border-[#cbd5e1] cursor-pointer transition"
+                    className="h-[28px] px-2 rounded-[5px] text-[11.5px] font-medium bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] cursor-pointer transition"
                   >
                     Download JSON
                   </button>
                 </div>
               </div>
 
-              {/* Save Named Project Snapshot */}
-              <div className="p-3 border-b border-[#e5ebf3] space-y-1.5">
-                <label className="block text-[10.5px] font-bold text-[#334155]">
-                  Simpan sebagai Project (Online Browser Slot)
+              <div className="p-3 border-b border-[#E2E8F0] space-y-1.5">
+                <label className="block text-[11px] font-semibold text-[#64748B]">
+                  Simpan sebagai Project
                 </label>
                 <div className="flex items-center gap-1.5">
                   <input
@@ -247,37 +246,39 @@ export default function TopBar({
                         setSnapshotName('');
                       }
                     }}
-                    placeholder={`Contoh: Demo ${appName || 'Sales'} v1`}
-                    className="flex-1 bg-[#f8fafc] border border-[#cbd5e1] focus:border-[#0176d3] focus:bg-white rounded-md px-2 py-1 text-xs outline-none min-w-0"
+                    placeholder={projectName || 'Nama Project'}
+                    className="flex-1 h-[30px] bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#0176D3] focus:bg-white rounded-[5px] px-2 text-[12px] outline-none min-w-0"
                   />
                   <button
                     type="button"
                     onClick={() => {
-                      const name = snapshotName.trim() || `${appName || 'Demo'} (${formatSaveTime(Date.now())})`;
+                      const name =
+                        snapshotName.trim() ||
+                        projectName.trim() ||
+                        `Demo (${formatSaveTime(Date.now())})`;
                       onSaveSnapshot(name);
                       setSnapshotName('');
                     }}
-                    className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#032d60] hover:bg-[#021c3d] text-white cursor-pointer shrink-0"
+                    className="h-[30px] px-2.5 rounded-[5px] text-[11.5px] font-medium bg-[#0F1115] hover:bg-[#1E293B] text-white cursor-pointer shrink-0"
                   >
                     Simpan
                   </button>
                 </div>
               </div>
 
-              {/* Saved Projects List */}
-              <div className="p-2.5 max-h-56 overflow-y-auto builder-scroll space-y-1.5">
-                <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">
+              <div className="p-2.5 max-h-56 overflow-y-auto builder-scroll space-y-1">
+                <div className="px-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
                   Saved Projects ({savedProjects.length})
                 </div>
                 {savedProjects.length === 0 ? (
-                  <div className="text-[11px] text-[#64748b] text-center py-4">
-                    Belum ada project tersimpan. Simpan versi demo untuk berpindah antar klien dengan 1 klik.
+                  <div className="text-[11.5px] text-[#64748B] text-center py-4">
+                    Belum ada project tersimpan.
                   </div>
                 ) : (
                   savedProjects.map((proj) => (
                     <div
                       key={proj.id}
-                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f8fafc] hover:bg-[#edf4ff] border border-[#e2e8f0] transition"
+                      className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[5px] hover:bg-[#EFF6FF] border border-transparent hover:border-[#E2E8F0] transition"
                     >
                       <button
                         type="button"
@@ -287,18 +288,18 @@ export default function TopBar({
                         }}
                         className="flex-1 min-w-0 text-left cursor-pointer"
                       >
-                        <div className="text-xs font-semibold text-[#032d60] truncate">
+                        <div className="text-[12px] font-medium text-[#0F172A] truncate">
                           {proj.name}
                         </div>
-                        <div className="text-[10px] text-[#64748b]">
-                          {proj.steps?.length || 0} steps &middot; {formatSaveTime(proj.savedAt)}
+                        <div className="text-[10.5px] text-[#64748B] font-studio-mono">
+                          {proj.steps?.length || 0} steps · {formatSaveTime(proj.savedAt)}
                         </div>
                       </button>
                       <button
                         type="button"
                         onClick={() => onDeleteSnapshot(proj.id)}
                         title="Hapus project"
-                        className="w-6 h-6 rounded hover:bg-red-50 text-[#94a3b8] hover:text-red-500 flex items-center justify-center cursor-pointer shrink-0"
+                        className="w-6 h-6 rounded-[4px] hover:bg-red-50 text-[#94A3B8] hover:text-red-600 flex items-center justify-center cursor-pointer shrink-0"
                       >
                         {Icon.trash}
                       </button>
@@ -314,16 +315,17 @@ export default function TopBar({
           type="button"
           onClick={onReset}
           title="Reset to Default Template"
-          className="hidden xl:inline-flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-medium text-blue-200 hover:text-white hover:bg-white/10 cursor-pointer transition"
+          className="hidden xl:inline-flex items-center justify-center w-[28px] h-[28px] rounded-[5px] text-[#94A3B8] hover:text-white hover:bg-white/10 cursor-pointer transition"
         >
           {Icon.reset}
         </button>
+
         <button
           type="button"
           onClick={onExportHtml}
-          className="builder-btn-primary inline-flex items-center gap-1.5 text-white font-semibold text-xs px-3.5 py-1.5 rounded-md cursor-pointer"
+          className="builder-btn-primary inline-flex items-center gap-1.5 text-white font-semibold text-[12px] h-[28px] px-3 rounded-[5px] cursor-pointer"
         >
-          {Icon.download}
+          {Icon.export}
           <span>Export HTML</span>
         </button>
       </div>

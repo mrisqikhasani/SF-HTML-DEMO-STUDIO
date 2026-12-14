@@ -9,30 +9,32 @@ export default function RightInspector({
   children
 }) {
   return (
-    <aside className="builder-sidebar-right w-80 border-l border-[#dce3ee] flex flex-col shrink-0 min-h-0 z-10">
-      <div className="px-3.5 pt-3 pb-2.5 border-b border-[#e5ebf3] bg-gradient-to-b from-white to-[#f8fafc] shrink-0">
-        <div className="flex items-center gap-2.5 mb-2.5">
+    <aside className="builder-sidebar-right w-[310px] flex flex-col shrink-0 min-h-0 z-10">
+      <div className="px-3 pt-2.5 pb-2 border-b border-[#E2E8F0] bg-white shrink-0">
+        <div className="flex items-center gap-2 mb-2">
           <span
-            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow-sm"
+            className="w-7 h-7 rounded-[5px] flex items-center justify-center shrink-0 scale-95"
             style={{ backgroundColor: activeMeta.color }}
             dangerouslySetInnerHTML={{ __html: activeMeta.icon }}
           />
-          <div className="min-w-0">
-            <div className="text-xs font-bold text-[#032d60] truncate">{activeMeta.label}</div>
-            <div className="text-[11px] text-[#64748b]">
-              Step {safeSelectedIdx + 1} of {totalSteps}
+          <div className="min-w-0 flex-1">
+            <div className="text-[12.5px] font-semibold text-[#0F172A] truncate">
+              {activeMeta.label}
+            </div>
+            <div className="font-studio-mono text-[10.5px] text-[#64748B]">
+              Step {safeSelectedIdx + 1} / {totalSteps}
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-4 bg-[#eef2f7] p-0.5 rounded-lg border border-[#dce3ee] text-[10px] font-semibold">
+        <div className="grid grid-cols-4 bg-[#F8FAFC] p-0.5 rounded-[6px] border border-[#E2E8F0] text-[11px] font-medium">
           <button
             type="button"
             onClick={() => onSelectTab('fields')}
-            className={`py-1 rounded-md cursor-pointer transition ${
+            className={`h-[26px] rounded-[4px] cursor-pointer transition ${
               inspectorTab === 'fields'
-                ? 'bg-white text-[#032d60] shadow-xs'
-                : 'text-[#64748b] hover:text-[#1e293b]'
+                ? 'bg-white text-[#0176D3] font-semibold border border-[#E2E8F0]'
+                : 'text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
             Fields
@@ -40,15 +42,15 @@ export default function RightInspector({
           <button
             type="button"
             onClick={() => onSelectTab('components')}
-            className={`py-1 rounded-md cursor-pointer transition inline-flex items-center justify-center gap-0.5 ${
+            className={`h-[26px] rounded-[4px] cursor-pointer transition inline-flex items-center justify-center gap-1 ${
               inspectorTab === 'components'
-                ? 'bg-white text-[#032d60] shadow-xs'
-                : 'text-[#64748b] hover:text-[#1e293b]'
+                ? 'bg-white text-[#0176D3] font-semibold border border-[#E2E8F0]'
+                : 'text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
             <span>Comp</span>
             {activeComponentsCount > 0 && (
-              <span className="bg-[#06a59a] text-white text-[9px] px-1 rounded-full">
+              <span className="font-studio-mono text-[9.5px] bg-[#EFF6FF] text-[#0176D3] px-1 rounded-[3px]">
                 {activeComponentsCount}
               </span>
             )}
@@ -56,15 +58,15 @@ export default function RightInspector({
           <button
             type="button"
             onClick={() => onSelectTab('hotspots')}
-            className={`py-1 rounded-md cursor-pointer transition inline-flex items-center justify-center gap-0.5 ${
+            className={`h-[26px] rounded-[4px] cursor-pointer transition inline-flex items-center justify-center gap-1 ${
               inspectorTab === 'hotspots'
-                ? 'bg-white text-[#032d60] shadow-xs'
-                : 'text-[#64748b] hover:text-[#1e293b]'
+                ? 'bg-white text-[#0176D3] font-semibold border border-[#E2E8F0]'
+                : 'text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
             <span>Hotspot</span>
             {activeHotspotsCount > 0 && (
-              <span className="bg-[#0176d3] text-white text-[9px] px-1 rounded-full">
+              <span className="font-studio-mono text-[9.5px] bg-[#EFF6FF] text-[#0176D3] px-1 rounded-[3px]">
                 {activeHotspotsCount}
               </span>
             )}
@@ -72,10 +74,10 @@ export default function RightInspector({
           <button
             type="button"
             onClick={() => onSelectTab('global')}
-            className={`py-1 rounded-md cursor-pointer transition ${
+            className={`h-[26px] rounded-[4px] cursor-pointer transition ${
               inspectorTab === 'global'
-                ? 'bg-white text-[#032d60] shadow-xs'
-                : 'text-[#64748b] hover:text-[#1e293b]'
+                ? 'bg-white text-[#0176D3] font-semibold border border-[#E2E8F0]'
+                : 'text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
             Global
@@ -83,7 +85,7 @@ export default function RightInspector({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto builder-scroll p-3.5 space-y-3.5 select-text">
+      <div className="flex-1 overflow-y-auto builder-scroll p-2.5 space-y-2.5 select-text">
         {children}
       </div>
     </aside>

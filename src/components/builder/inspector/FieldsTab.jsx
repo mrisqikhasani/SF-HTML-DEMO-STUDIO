@@ -68,26 +68,28 @@ export default function FieldsTab({
   return (
     <>
       {/* Presenter Notes Accordion (collapsed by default) */}
-      <div className="inspector-card rounded-lg overflow-hidden">
+      <div className="inspector-card rounded-[6px] overflow-hidden">
         <button
           type="button"
           onClick={() => toggleSection('fields:presenterNotes', true)}
-          className="w-full px-3 py-2 bg-gradient-to-b from-[#131c31] to-[#0e1526] flex items-center justify-between text-left cursor-pointer"
+          className="inspector-card-header w-full px-2.5 py-2 flex items-center justify-between text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[11px] font-bold text-white">Presenter Notes</span>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
+              Presenter Notes
+            </span>
             {(activeStep?.say || activeStep?.doItems) && (
-              <span className="text-[9px] font-semibold bg-[#3b6cf6] text-white px-1.5 py-0.5 rounded-full">
+              <span className="text-[9.5px] font-semibold bg-[#EFF6FF] text-[#0176D3] border border-[#BFDBFE] px-1.5 rounded-[4px]">
                 Filled
               </span>
             )}
           </div>
-          <span className="text-[#93b4ff]">
+          <span className="text-[#64748B]">
             {isCollapsed('fields:presenterNotes', true) ? Icon.chevronRight : Icon.chevronDown}
           </span>
         </button>
         {!isCollapsed('fields:presenterNotes', true) && (
-          <div className="p-3 space-y-2.5 border-t border-[#1e293b]">
+          <div className="p-2.5 space-y-2 border-t border-[#E2E8F0]">
             <div>
               <label className="block text-[11px] font-semibold text-[#334155] mb-1">
                 Judul Step (di daftar rail)
@@ -166,22 +168,22 @@ export default function FieldsTab({
         const hiddenGroupFields = group.fields.filter((f) => hiddenFields.includes(f.key));
 
         return (
-          <div key={sectionKey} className="inspector-card rounded-lg overflow-hidden">
+          <div key={sectionKey} className="inspector-card rounded-[6px] overflow-hidden">
             <button
               type="button"
               onClick={() => toggleSection(sectionKey, group.defaultCollapsed)}
-              className="inspector-card-header w-full px-3 py-2 flex items-center justify-between text-left cursor-pointer border-b border-[#e5ebf3]/70"
+              className="inspector-card-header w-full px-2.5 py-2 flex items-center justify-between text-left cursor-pointer border-b border-[#E2E8F0]/70"
             >
-              <span className="text-[11px] font-bold text-[#032d60]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
                 {group.section} ({visibleGroupFields.length})
               </span>
-              <span className="text-[#64748b]">
+              <span className="text-[#64748B]">
                 {collapsed ? Icon.chevronRight : Icon.chevronDown}
               </span>
             </button>
 
             {!collapsed && (
-              <div className="p-3 space-y-3">
+              <div className="p-2.5 space-y-2.5">
                 {visibleGroupFields.map((field) => {
                   const val = activeStep.data?.[field.key] ?? '';
                   const labelVal =
@@ -192,9 +194,9 @@ export default function FieldsTab({
                       key={field.key}
                       className={
                         field.isHotspot
-                          ? 'p-2.5 rounded-md bg-gradient-to-b from-[#f0f7ff] to-[#e6f1ff] border border-[#bfdbfe] space-y-1.5'
+                          ? 'p-2 rounded-[5px] bg-[#EFF6FF] border border-[#BFDBFE] space-y-1.5'
                           : canCustomizeField
-                            ? 'p-2 rounded-md bg-[#f8fafc] border border-[#e2e8f0] space-y-1.5'
+                            ? 'p-2 rounded-[5px] bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5'
                             : ''
                       }
                     >

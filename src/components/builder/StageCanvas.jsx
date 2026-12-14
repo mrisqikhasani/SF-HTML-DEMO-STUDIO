@@ -78,43 +78,43 @@ export default function StageCanvas({
         </button>
       )}
 
-      {/* Canvas Sub-Toolbar */}
-      <div className="h-10 px-4 bg-white/95 backdrop-blur-sm border-b border-[#dce3ee] shadow-[0_1px_3px_rgba(3,45,96,0.04)] flex items-center justify-between gap-3 shrink-0 z-10">
-        <div className="flex items-center gap-2 text-xs min-w-0">
+      {/* Canvas Sub-Toolbar (h: 36px, bg: #FFFFFF per DESIGN.md) */}
+      <div className="h-[36px] px-3 bg-white border-b border-[#E2E8F0] flex items-center justify-between gap-3 shrink-0 z-10">
+        <div className="flex items-center gap-2 text-[12px] min-w-0">
           <span
-            className="w-2.5 h-2.5 rounded-full shrink-0"
+            className="w-2 h-2 rounded-full shrink-0"
             style={{ backgroundColor: activeMeta.color }}
           />
-          <span className="font-bold text-[#032d60] whitespace-nowrap">
-            Step {safeSelectedIdx + 1} of {steps.length}
+          <span className="font-studio-mono text-[11.5px] font-semibold text-[#0F172A] whitespace-nowrap">
+            Step {safeSelectedIdx + 1} / {steps.length}
           </span>
-          <span className="text-[#cbd5e1]">/</span>
-          <span className="font-medium text-[#475569] truncate">{activeMeta.label}</span>
+          <span className="text-[#CBD5E1]">·</span>
+          <span className="font-medium text-[#64748B] truncate">{activeMeta.label}</span>
           {isPlayMode && (
             <>
-              <span className="ml-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
-                Customer view — klik hotspot atau gunakan tombol panah
+              <span className="ml-1 bg-[#EFF6FF] border border-[#BFDBFE] text-[#0176D3] text-[11px] font-medium px-2 py-0.5 rounded-[4px]">
+                Preview
               </span>
               <button
                 type="button"
                 onClick={() => onToggleRail(!railOpen)}
-                className="ml-1 px-2.5 py-0.5 rounded-full border border-[#cbd5e1] bg-white hover:bg-slate-50 text-[11px] font-semibold text-[#032d60] cursor-pointer"
+                className="px-2 h-[24px] rounded-[4px] border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white text-[11px] font-medium text-[#0F172A] cursor-pointer"
               >
-                {railOpen ? 'Hide Presenter Rail' : 'Show Presenter Rail'}
+                {railOpen ? 'Hide Rail' : 'Show Rail'}
               </button>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {!isPlayMode && (
             <button
               type="button"
               onClick={onAddHotspot}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#bfdbfe] bg-[#f0f7ff] hover:bg-[#e0efff] text-[11px] font-semibold text-[#0176d3] cursor-pointer transition"
+              className="inline-flex items-center gap-1 h-[26px] px-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:border-[#0176D3] text-[11.5px] font-medium text-[#0F172A] hover:text-[#0176D3] cursor-pointer transition"
             >
               {Icon.crosshair}
-              <span>Drop Hotspot</span>
+              <span>Hotspot</span>
             </button>
           )}
           <div className="flex items-center gap-1">
@@ -122,7 +122,7 @@ export default function StageCanvas({
               type="button"
               disabled={safeSelectedIdx === 0}
               onClick={() => onSelectStep(Math.max(0, safeSelectedIdx - 1))}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#dce3ee] bg-white hover:bg-slate-50 text-xs font-semibold text-[#032d60] disabled:opacity-35 cursor-pointer"
+              className="inline-flex items-center gap-1 h-[26px] px-2 rounded-[5px] border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[11.5px] font-medium text-[#0F172A] disabled:opacity-35 cursor-pointer"
             >
               {Icon.chevLeft}
               <span>Prev</span>
@@ -131,7 +131,7 @@ export default function StageCanvas({
               type="button"
               disabled={safeSelectedIdx === steps.length - 1}
               onClick={() => onSelectStep(Math.min(steps.length - 1, safeSelectedIdx + 1))}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#dce3ee] bg-white hover:bg-slate-50 text-xs font-semibold text-[#032d60] disabled:opacity-35 cursor-pointer"
+              className="inline-flex items-center gap-1 h-[26px] px-2 rounded-[5px] border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[11.5px] font-medium text-[#0F172A] disabled:opacity-35 cursor-pointer"
             >
               <span>Next</span>
               {Icon.chevRight}
