@@ -41,7 +41,6 @@ export default function FieldsTab({
   onAddListField,
   onUpdateListField,
   onRemoveListField,
-  onUpdateListViewColumns,
   onAddListViewRow,
   onUpdateListViewCell,
   onRemoveListViewRow,
@@ -1088,17 +1087,56 @@ export default function FieldsTab({
             </button>
           </div>
           <div className="p-2.5 space-y-2.5">
-            <div>
-              <label className="block text-[11px] font-semibold text-[#334155] mb-1">
-                Kolom Tabel (pisahkan dengan koma)
-              </label>
-              <input
-                type="text"
-                value={(activeStep.data?.columns || []).join(', ')}
-                onChange={(e) => onUpdateListViewColumns(e.target.value)}
-                placeholder="Account Name, Industry, Tier, Owner"
-                className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded-md px-2.5 py-1.5 text-xs text-[#0f172a] outline-none"
-              />
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-semibold text-[#334155]">
+                  Kolom Tabel ({(activeStep.data?.columns || []).length})
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const cols = Array.isArray(activeStep.data?.columns)
+                      ? activeStep.data.columns
+                      : ['Name'];
+                    onUpdateField('columns', [...cols, `Column ${cols.length + 1}`]);
+                  }}
+                  className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#0176d3] hover:underline cursor-pointer"
+                >
+                  + Add Column
+                </button>
+              </div>
+              <div className="space-y-1">
+                {(activeStep.data?.columns || ['Name']).map((colName, cIdx, allCols) => (
+                  <div key={cIdx} className="flex items-center gap-1">
+                    <input
+                      type="text"
+                      value={colName}
+                      placeholder={`Nama Kolom ${cIdx + 1}`}
+                      onChange={(e) => {
+                        const nextCols = [...allCols];
+                        nextCols[cIdx] = e.target.value;
+                        onUpdateField('columns', nextCols);
+                      }}
+                      className="flex-1 bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded px-2 py-1 text-xs text-[#0f172a] outline-none min-w-0"
+                    />
+                    <button
+                      type="button"
+                      disabled={allCols.length <= 1}
+                      onClick={() => {
+                        if (allCols.length <= 1) return;
+                        onUpdateField(
+                          'columns',
+                          allCols.filter((_, i) => i !== cIdx)
+                        );
+                      }}
+                      title="Hapus kolom"
+                      className="w-6 h-6 rounded hover:bg-red-50 text-red-500 disabled:opacity-25 flex items-center justify-center cursor-pointer shrink-0"
+                    >
+                      {Icon.trash}
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="space-y-2">
