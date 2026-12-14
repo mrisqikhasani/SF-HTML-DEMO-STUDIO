@@ -719,7 +719,9 @@ export function renderSceneHTML(
   }
 
   if (step.type === 'image') {
+    const isHtml = raw.contentType === 'html';
     const imgUrl = raw.imageUrl || '';
+    const htmlCode = raw.htmlContent || '';
     const isFull = raw.displayMode === 'full';
     const hasHeader =
       !isFull &&
@@ -739,17 +741,26 @@ export function renderSceneHTML(
         </div>`
       : '';
 
-    const imgContent = imgUrl
-      ? `<img src="${escapeHtml(imgUrl)}" alt="${d.title || 'Mockup'}" style="display:block; width:100%; height:auto; border-radius:${isFull ? '0px' : '8px'}; object-fit:contain;" />`
-      : `<div style="min-height:460px; border:2px dashed #c9d3e0; border-radius:${isFull ? '0px' : '10px'}; background:#f8fafc; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:32px; color:#5c5c5c;">
-          <div style="width:48px; height:48px; border-radius:12px; background:#e8f4ff; color:#0176d3; display:flex; align-items:center; justify-content:center; margin-bottom:12px;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          </div>
-          <div style="font-size:15px; font-weight:700; color:#03234d;">Custom Image / Mockup Canvas</div>
-          <div style="font-size:12px; color:#5c5c5c; margin-top:6px; max-width:380px;">
-            Upload screenshot atau tempel URL gambar di panel kanan (tab <b>Fields</b>), lalu tarik <b>Hotspot Box</b> ke atas area yang ingin diklik.
-          </div>  
-        </div>`;
+    const imgContent = isHtml
+      ? htmlCode.trim()
+        ? `<div class="external-html-canvas" style="width:100%; overflow:hidden; border-radius:${isFull ? '0px' : '8px'};">${htmlCode}</div>`
+        : `<div style="min-height:460px; border:2px dashed #c9d3e0; border-radius:${isFull ? '0px' : '10px'}; background:#f8fafc; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:32px; color:#5c5c5c;">
+            <div style="font-size:15px; font-weight:700; color:#03234d;">External Portal / Custom HTML Canvas</div>
+            <div style="font-size:12px; color:#5c5c5c; margin-top:6px; max-width:400px;">
+              Tempel kode HTML Anda di panel kanan atau klik <b>Pakai Template Web-to-Lead</b> untuk simulasi External Portal langsung.
+            </div>
+          </div>`
+      : imgUrl
+        ? `<img src="${escapeHtml(imgUrl)}" alt="${d.title || 'Mockup'}" style="display:block; width:100%; height:auto; border-radius:${isFull ? '0px' : '8px'}; object-fit:contain;" />`
+        : `<div style="min-height:460px; border:2px dashed #c9d3e0; border-radius:${isFull ? '0px' : '10px'}; background:#f8fafc; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:32px; color:#5c5c5c;">
+            <div style="width:48px; height:48px; border-radius:12px; background:#e8f4ff; color:#0176d3; display:flex; align-items:center; justify-content:center; margin-bottom:12px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <div style="font-size:15px; font-weight:700; color:#03234d;">Custom Image / Mockup Canvas</div>
+            <div style="font-size:12px; color:#5c5c5c; margin-top:6px; max-width:380px;">
+              Upload screenshot atau pilih mode <b>Custom HTML</b> di panel kanan (tab <b>Fields</b>) untuk membuat External Portal / Web-to-Lead.
+            </div>
+          </div>`;
 
     if (isFull) {
       return `

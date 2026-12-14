@@ -328,6 +328,16 @@ export function buildExportClientScript({
     }
 
     document.addEventListener('click', (e) => {
+      const w2l = e.target.closest('[data-w2l-submit]');
+      if (w2l) {
+        e.preventDefault();
+        const msg = w2l.getAttribute('data-w2l-submit') || 'Web-to-Lead submitted!';
+        showToast(msg, '#2e844a');
+        if (currentStep < scenes.length) {
+          setTimeout(() => nextScene(), 450);
+        }
+        return;
+      }
       if (!e.target.closest('.global-search-wrap')) closeGlobalSearch();
       if (!e.target.closest('#sf-notif-dropdown') && !e.target.closest('.notif-bell-btn')) closeNotifications();
     });

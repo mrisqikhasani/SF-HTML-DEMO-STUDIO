@@ -3,6 +3,31 @@ import { TEMPLATE_DEFAULTS } from '../constants/templateDefaults.js';
 import { SLDS_ICON_LIBRARY } from './sldsIconLibrary.js';
 
 export const STORAGE_KEY = 'sf_demo_builder_v3';
+export const PROJECTS_STORAGE_KEY = 'sf_demo_builder_projects_v1';
+
+export function loadSavedProjects() {
+  try {
+    const raw = localStorage.getItem(PROJECTS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function formatSaveTime(ts) {
+  if (!ts) return '';
+  try {
+    return new Date(ts).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+  } catch {
+    return '';
+  }
+}
 
 let uidCounter = 0;
 export function nextUid(prefix) {

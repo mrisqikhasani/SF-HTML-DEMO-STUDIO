@@ -98,6 +98,7 @@ export function exportDemoToSingleHtml(
       account: { color: '#5867e8', svg: SLDS_ICONS.account },
       contact: { color: '#9602c7', svg: SLDS_ICONS.contact },
       opportunity: { color: '#ff5d2d', svg: SLDS_ICONS.opportunity },
+      lead: { color: '#e5673e', svg: SLDS_ICONS.lead },
       custom: { color: '#06a59a', svg: SLDS_ICONS.custom },
       home: { color: '#0176d3', svg: SLDS_ICONS.home },
       approval: { color: '#50cc7a', svg: SLDS_ICONS.approval }
@@ -109,6 +110,7 @@ export function exportDemoToSingleHtml(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'%3E%3Crect width='1000' height='1000' rx='220' fill='%230176d3'/%3E%3Cpath fill='%23ffffff' d='M611 200H442c-25 0-47 15-56 38L281 509c-8 20 7 41 28 41h172l-64 224c-6 21 20 35 34 18l263-312c17-19 3-50-23-50H561l114-184c12-20-2-46-26-46z'/%3E%3C/svg%3E">
   <title>${safeApp} — Interactive Demo</title>
   <link href="https://db.onlinewebfonts.com/c/0fadaa21fcac88ceee0bb8da992c221b?family=Salesforce+Sans" rel="stylesheet">
   <style>

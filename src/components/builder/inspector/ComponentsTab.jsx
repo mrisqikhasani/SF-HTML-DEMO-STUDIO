@@ -14,7 +14,8 @@ export default function ComponentsTab({
   onUpdateTimelineItem,
   onRemoveTimelineItem,
   onDragComponentStart,
-  onDragComponentEnd
+  onDragComponentEnd,
+  onOpenHtmlEditor
 }) {
   const libraryItems = [
     {
@@ -495,7 +496,7 @@ export default function ComponentsTab({
                               {Icon.trash}
                             </button>
                           </div>
-                          <div className="grid grid-cols-3 gap-1">
+                          <div className="grid grid-cols-2 gap-1">
                             <select
                               value={w.chartType || 'gauge'}
                               onChange={(e) => {
@@ -526,16 +527,29 @@ export default function ComponentsTab({
                               <option value={2}>2 Kolom</option>
                               <option value={3}>3 Kolom</option>
                             </select>
+                          </div>
+                          <div className="grid grid-cols-2 gap-1">
                             <input
                               type="text"
                               value={w.metricValue || ''}
-                              placeholder="Nilai Utama"
+                              placeholder={w.chartType === 'gauge' ? 'Nilai (mis. IDR 120B)' : 'Nilai Utama'}
                               onChange={(e) => {
                                 const next = [...(comp.widgets || [])];
                                 next[wIdx] = { ...next[wIdx], metricValue: e.target.value };
                                 onUpdateComponent(comp.id, { widgets: next });
                               }}
                               className="bg-white border border-[#cbd5e1] rounded px-1.5 py-1 text-[10px] text-[#0f172a] outline-none min-w-0"
+                            />
+                            <input
+                              type="text"
+                              value={w.metricMax || ''}
+                              placeholder={w.chartType === 'gauge' ? 'Max (mis. IDR 250B)' : 'Sub-label'}
+                              onChange={(e) => {
+                                const next = [...(comp.widgets || [])];
+                                next[wIdx] = { ...next[wIdx], metricMax: e.target.value };
+                                onUpdateComponent(comp.id, { widgets: next });
+                              }}
+                              className="bg-white border border-[#cbd5e1] rounded px-1.5 py-1 text-[10px] text-[#475569] outline-none min-w-0"
                             />
                           </div>
                           <textarea
@@ -663,11 +677,28 @@ export default function ComponentsTab({
 
                   {comp.kind === 'customHtml' && (
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#334155] mb-1">
-                        Custom HTML Code
-                      </label>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[11px] font-semibold text-[#334155]">
+                          Custom HTML Code
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenHtmlEditor({
+                              title: `HTML Editor — ${comp.title || 'Custom HTML Block'}`,
+                              showWebToLeadPreset: false,
+                              getValue: () => comp.html || '',
+                              onChange: (next) => onUpdateComponent(comp.id, { html: next })
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#032d60] hover:bg-[#0176d3] text-white cursor-pointer transition"
+                        >
+                          {Icon.code}
+                          <span>Open Modal Editor</span>
+                        </button>
+                      </div>
                       <textarea
-                        rows={7}
+                        rows={6}
                         value={comp.html || ''}
                         onChange={(e) => onUpdateComponent(comp.id, { html: e.target.value })}
                         placeholder="<div>Tulis HTML custom di sini...</div>"

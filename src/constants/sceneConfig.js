@@ -338,6 +338,79 @@ export const SCENE_META = {
   }
 };
 
+export const WEB_TO_LEAD_HTML_TEMPLATE = `<div style="min-height:600px; background:linear-gradient(135deg,#f0f7ff 0%,#ffffff 55%,#eef2ff 100%); font-family:'Salesforce Sans',-apple-system,sans-serif; color:#0f172a; padding:28px 24px 48px;">
+  <div style="max-width:960px; margin:0 auto;">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:20px; border-bottom:1px solid #e2e8f0; margin-bottom:28px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#0176d3,#032d60); color:#fff; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center;">NE</div>
+        <div>
+          <div style="font-size:16px; font-weight:700; color:#032d60;">Nusantara Enterprise Portal</div>
+          <div style="font-size:11px; color:#64748b;">External B2B Inquiry &amp; Web-to-Lead</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:16px; font-size:12.5px; color:#475569; font-weight:600;">
+        <span>Products</span><span>Solutions</span><span style="color:#0176d3;">Request Quote</span>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1.1fr 1fr; gap:28px; align-items:start;">
+      <div style="padding-top:12px;">
+        <span style="display:inline-block; background:#e0f2fe; color:#0369a1; font-size:11px; font-weight:700; padding:4px 12px; border-radius:999px; margin-bottom:14px;">B2B CORPORATE INQUIRY</span>
+        <h1 style="font-size:30px; font-weight:800; color:#032d60; line-height:1.2; margin:0 0 12px;">Ajukan Penawaran &amp; Konsultasi Enterprise</h1>
+        <p style="font-size:14px; color:#475569; line-height:1.6; margin:0 0 22px;">
+          Isi formulir di samping untuk terhubung langsung dengan tim Sales Enterprise kami. Permintaan Anda otomatis tercatat sebagai <b>Lead</b> di Salesforce CRM.
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+            <div style="font-size:20px; font-weight:800; color:#0176d3;">&lt; 15 Menit</div>
+            <div style="font-size:11.5px; color:#64748b; margin-top:2px;">SLA respon pertama tim Sales</div>
+          </div>
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+            <div style="font-size:20px; font-weight:800; color:#2e844a;">Auto-Sync</div>
+            <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Terhubung ke Salesforce Web-to-Lead</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#fff; border:1px solid #dbe4f0; border-radius:14px; padding:24px; box-shadow:0 14px 34px rgba(3,45,96,0.10);">
+        <div style="font-size:16px; font-weight:700; color:#032d60; margin-bottom:4px;">Request a Consultation</div>
+        <div style="font-size:12px; color:#64748b; margin-bottom:16px;">Lengkapi data di bawah untuk mengirim inquiry.</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label style="display:block; font-size:11px; font-weight:600; color:#334155; margin-bottom:4px;">Full Name *</label>
+            <input type="text" value="Ms. Nadia Pratiwi" style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:12.5px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:11px; font-weight:600; color:#334155; margin-bottom:4px;">Job Title</label>
+            <input type="text" value="Procurement Manager" style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:12.5px;" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:11px; font-weight:600; color:#334155; margin-bottom:4px;">Company Name *</label>
+          <input type="text" value="PT Nusantara Energi Mandiri" style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:12.5px;" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label style="display:block; font-size:11px; font-weight:600; color:#334155; margin-bottom:4px;">Work Email *</label>
+            <input type="email" value="nadia.pratiwi@nusantaraenergi.co.id" style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:12.5px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:11px; font-weight:600; color:#334155; margin-bottom:4px;">Phone</label>
+            <input type="text" value="081299887766" style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:12.5px;" />
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:11px; font-weight:600; color:#334155; margin-bottom:4px;">Project Requirements</label>
+          <textarea rows="3" style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:12.5px; font-family:inherit;">Tertarik pengadaan 800 unit perlengkapan operasional lapangan untuk proyek Q1 2027.</textarea>
+        </div>
+        <button type="button" data-w2l-submit="Web-to-Lead terkirim! Lead baru masuk ke Salesforce." style="width:100%; height:40px; border:none; border-radius:999px; background:linear-gradient(180deg,#1b96ff 0%,#0176d3 100%); color:#fff; font-size:13.5px; font-weight:700; cursor:pointer; box-shadow:0 6px 16px rgba(1,118,211,0.3);">
+          Submit Inquiry (Web-to-Lead)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>`;
+
 export const COMPONENT_TEMPLATES = {
   salesPath: {
     kind: 'salesPath',

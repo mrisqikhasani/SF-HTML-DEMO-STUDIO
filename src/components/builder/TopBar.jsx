@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+import { formatSaveTime } from '../../utils/builderHelpers.js';
 import { Icon } from '../ui/Icons.jsx';
 
 export default function TopBar({
@@ -10,12 +12,56 @@ export default function TopBar({
   fileInputRef,
   onImportJson,
   onSaveJson,
+  onSaveNow,
+  autoSaveEnabled = true,
+  onToggleAutoSave,
+  saveStatus = 'saved',
+  lastSavedAt,
+  savedProjects = [],
+  onSaveSnapshot,
+  onLoadSnapshot,
+  onDeleteSnapshot,
   onReset,
   onExportHtml
 }) {
+  const [saveMenuOpen, setSaveMenuOpen] = useState(false);
+  const [snapshotName, setSnapshotName] = useState('');
+  const saveMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!saveMenuOpen) return;
+    const onDocClick = (e) => {
+      if (saveMenuRef.current && !saveMenuRef.current.contains(e.target)) {
+        setSaveMenuOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSaveMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [saveMenuOpen]);
+
+  const statusConfig =
+    saveStatus === 'saving'
+      ? { dot: 'bg-amber-400 animate-pulse', text: 'text-amber-200', label: 'Saving...' }
+      : saveStatus === 'error'
+        ? { dot: 'bg-red-400', text: 'text-red-300', label: 'Storage Full' }
+        : saveStatus === 'unsaved'
+          ? { dot: 'bg-amber-300', text: 'text-amber-200', label: 'Unsaved' }
+          : {
+              dot: 'bg-emerald-400',
+              text: 'text-emerald-300',
+              label: lastSavedAt ? `Saved · ${formatSaveTime(lastSavedAt)}` : 'Saved'
+            };
+
   return (
     <header className="builder-topbar h-[54px] text-white px-4 flex items-center justify-between gap-3 shrink-0 z-30">
-      {/* Left: Product Identity */}
+      {/* Left: Product Identity & Interactive Auto-Save Pill */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex items-center gap-2.5 shrink-0">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-b from-[#1b96ff] to-[#0176d3] flex items-center justify-center shadow-[0_2px_8px_rgba(1,118,211,0.45)] text-white">
@@ -27,10 +73,15 @@ export default function TopBar({
             </div>
             <div className="text-[10px] text-blue-200/90 flex items-center gap-1.5">
               <span>Lightning Page Builder</span>
-              <span className="inline-flex items-center gap-1 text-emerald-300 font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                Saved
-              </span>
+              <button
+                type="button"
+                onClick={() => setSaveMenuOpen((v) => !v)}
+                title="Klik untuk pengaturan Auto-Save & Saved Projects (Ctrl+S)"
+                className={`inline-flex items-center gap-1 font-medium px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 cursor-pointer transition ${statusConfig.text}`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`} />
+                <span>{statusConfig.label}</span>
+              </button>
             </div>
           </div>
         </div>
@@ -91,7 +142,7 @@ export default function TopBar({
         )}
       </div>
 
-      {/* Right: Actions */}
+      {/* Right: Actions + Interactive Save Popover */}
       <div className="flex items-center gap-1.5 shrink-0">
         <input
           ref={fileInputRef}
@@ -109,15 +160,156 @@ export default function TopBar({
           {Icon.upload}
           <span>Import</span>
         </button>
-        <button
-          type="button"
-          onClick={onSaveJson}
-          title="Save JSON Project"
-          className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer transition"
-        >
-          {Icon.save}
-          <span>Save</span>
-        </button>
+
+        <div ref={saveMenuRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setSaveMenuOpen((v) => !v)}
+            title="Auto-Save, Saved Projects & JSON Backup"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer transition"
+          >
+            {Icon.save}
+            <span>Save</span>
+            {savedProjects.length > 0 && (
+              <span className="bg-[#0176d3] text-white text-[9.5px] font-bold px-1.5 rounded-full">
+                {savedProjects.length}
+              </span>
+            )}
+          </button>
+
+          {saveMenuOpen && (
+            <div className="absolute right-0 top-[calc(100%+8px)] w-80 bg-white text-[#0f172a] rounded-xl border border-[#cbd5e1] shadow-[0_18px_42px_rgba(3,45,96,0.24)] overflow-hidden z-50">
+              {/* Auto-Save Toggle & Save Now */}
+              <div className="p-3 bg-gradient-to-b from-[#f8fafc] to-white border-b border-[#e5ebf3] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-bold text-[#032d60]">Auto-Save Workspace</div>
+                    <div className="text-[10px] text-[#64748b]">
+                      {saveStatus === 'saving'
+                        ? 'Menyimpan perubahan...'
+                        : lastSavedAt
+                          ? `Terakhir tersimpan ${formatSaveTime(lastSavedAt)}`
+                          : 'Tersimpan otomatis di browser'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onToggleAutoSave}
+                    className={`w-10 h-5 rounded-full p-0.5 transition cursor-pointer ${
+                      autoSaveEnabled ? 'bg-[#2e844a]' : 'bg-[#cbd5e1]'
+                    }`}
+                    title={autoSaveEnabled ? 'Matikan Auto-Save' : 'Aktifkan Auto-Save'}
+                  >
+                    <span
+                      className={`block w-4 h-4 rounded-full bg-white shadow transition-transform ${
+                        autoSaveEnabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSaveNow();
+                    }}
+                    className="py-1.5 px-2 rounded-md text-[11px] font-semibold bg-[#0176d3] hover:bg-[#015ba3] text-white cursor-pointer transition"
+                  >
+                    Save Now (Ctrl+S)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSaveJson();
+                      setSaveMenuOpen(false);
+                    }}
+                    className="py-1.5 px-2 rounded-md text-[11px] font-semibold bg-white hover:bg-[#f0f7ff] text-[#032d60] border border-[#cbd5e1] cursor-pointer transition"
+                  >
+                    Download JSON
+                  </button>
+                </div>
+              </div>
+
+              {/* Save Named Project Snapshot */}
+              <div className="p-3 border-b border-[#e5ebf3] space-y-1.5">
+                <label className="block text-[10.5px] font-bold text-[#334155]">
+                  Simpan sebagai Project (Online Browser Slot)
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={snapshotName}
+                    onChange={(e) => setSnapshotName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && snapshotName.trim()) {
+                        onSaveSnapshot(snapshotName.trim());
+                        setSnapshotName('');
+                      }
+                    }}
+                    placeholder={`Contoh: Demo ${appName || 'Sales'} v1`}
+                    className="flex-1 bg-[#f8fafc] border border-[#cbd5e1] focus:border-[#0176d3] focus:bg-white rounded-md px-2 py-1 text-xs outline-none min-w-0"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const name = snapshotName.trim() || `${appName || 'Demo'} (${formatSaveTime(Date.now())})`;
+                      onSaveSnapshot(name);
+                      setSnapshotName('');
+                    }}
+                    className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#032d60] hover:bg-[#021c3d] text-white cursor-pointer shrink-0"
+                  >
+                    Simpan
+                  </button>
+                </div>
+              </div>
+
+              {/* Saved Projects List */}
+              <div className="p-2.5 max-h-56 overflow-y-auto builder-scroll space-y-1.5">
+                <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-[#64748b]">
+                  Saved Projects ({savedProjects.length})
+                </div>
+                {savedProjects.length === 0 ? (
+                  <div className="text-[11px] text-[#64748b] text-center py-4">
+                    Belum ada project tersimpan. Simpan versi demo untuk berpindah antar klien dengan 1 klik.
+                  </div>
+                ) : (
+                  savedProjects.map((proj) => (
+                    <div
+                      key={proj.id}
+                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f8fafc] hover:bg-[#edf4ff] border border-[#e2e8f0] transition"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onLoadSnapshot(proj);
+                          setSaveMenuOpen(false);
+                        }}
+                        className="flex-1 min-w-0 text-left cursor-pointer"
+                      >
+                        <div className="text-xs font-semibold text-[#032d60] truncate">
+                          {proj.name}
+                        </div>
+                        <div className="text-[10px] text-[#64748b]">
+                          {proj.steps?.length || 0} steps &middot; {formatSaveTime(proj.savedAt)}
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteSnapshot(proj.id)}
+                        title="Hapus project"
+                        className="w-6 h-6 rounded hover:bg-red-50 text-[#94a3b8] hover:text-red-500 flex items-center justify-center cursor-pointer shrink-0"
+                      >
+                        {Icon.trash}
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
         <button
           type="button"
           onClick={onReset}

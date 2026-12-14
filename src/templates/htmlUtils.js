@@ -70,6 +70,7 @@ export function getCustomTabsFromSteps(steps = []) {
 export function getAllNavTabs(steps = []) {
   return [
     { id: 'Home', label: 'Home' },
+    { id: 'Leads', label: 'Leads ▾' },
     { id: 'Accounts', label: 'Accounts ▾' },
     { id: 'Contacts', label: 'Contacts ▾' },
     { id: 'Opportunities', label: 'Opportunities ▾' },

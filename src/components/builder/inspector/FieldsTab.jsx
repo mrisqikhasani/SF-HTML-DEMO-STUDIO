@@ -1,4 +1,8 @@
-import { CUSTOM_ICON_COLORS, DEFAULT_DASHBOARD_WIDGETS } from '../../../constants/sceneConfig.js';
+import {
+  CUSTOM_ICON_COLORS,
+  DEFAULT_DASHBOARD_WIDGETS,
+  WEB_TO_LEAD_HTML_TEMPLATE
+} from '../../../constants/sceneConfig.js';
 import { getRecordSubTabs } from '../../../templates/htmlUtils.js';
 import { getStepTitlePreview } from '../../../utils/builderHelpers.js';
 import { Icon } from '../../ui/Icons.jsx';
@@ -48,6 +52,7 @@ export default function FieldsTab({
   onUpdateHomeWidget,
   onRemoveHomeWidget,
   onMoveHomeWidget,
+  onOpenHtmlEditor,
   onImageUpload
 }) {
   const recordSubTabs = isRecordPage ? getRecordSubTabs(activeStep) : [];
@@ -975,7 +980,7 @@ export default function FieldsTab({
                         {Icon.trash}
                       </button>
                     </div>
-                    <div className="grid grid-cols-3 gap-1">
+                    <div className="grid grid-cols-2 gap-1">
                       <select
                         value={w.chartType || 'gauge'}
                         onChange={(e) => onUpdateHomeWidget(wIdx, { chartType: e.target.value })}
@@ -998,17 +1003,30 @@ export default function FieldsTab({
                         <option value={2}>2 Kolom</option>
                         <option value={3}>3 Kolom</option>
                       </select>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
                       <input
                         type="text"
                         value={w.metricValue || ''}
-                        placeholder="Nilai Utama"
+                        placeholder={w.chartType === 'gauge' ? 'Nilai Sekarang (mis. IDR 120B)' : 'Nilai Utama'}
                         onChange={(e) => onUpdateHomeWidget(wIdx, { metricValue: e.target.value })}
                         className="bg-white border border-[#cbd5e1] rounded px-1.5 py-1 text-[10px] text-[#0f172a] outline-none min-w-0"
+                      />
+                      <input
+                        type="text"
+                        value={w.metricMax || ''}
+                        placeholder={w.chartType === 'gauge' ? 'Target Max (mis. IDR 250B)' : 'Sub-label / Satuan'}
+                        onChange={(e) => onUpdateHomeWidget(wIdx, { metricMax: e.target.value })}
+                        className="bg-white border border-[#cbd5e1] rounded px-1.5 py-1 text-[10px] text-[#475569] outline-none min-w-0"
                       />
                     </div>
                     <div>
                       <label className="block text-[9.5px] font-semibold text-[#64748b] mb-0.5">
-                        Isi Data Chart (1 baris = Label | Nilai)
+                        {w.chartType === 'gauge'
+                          ? 'Skala Gauge (1 baris = Label | Angka, baris terakhir = Max)'
+                          : w.chartType === 'kpi'
+                            ? 'Badge Trend (opsional, mis. +18% vs Q3)'
+                            : 'Isi Data Chart (1 baris = Label | Nilai)'}
                       </label>
                       <textarea
                         rows={3}
@@ -1117,12 +1135,14 @@ export default function FieldsTab({
         </div>
       )}
 
-      {/* Image / Mockup Mode, Tab & Upload Editor */}
+      {/* Image / External HTML Mockup Editor */}
       {activeStep?.type === 'image' && (
         <div className="inspector-card rounded-lg overflow-hidden">
           <div className="inspector-card-header px-3 py-2 border-b border-[#e5ebf3] flex items-center justify-between">
-            <span className="text-[11px] font-bold text-[#032d60]">Mockup / Image Canvas</span>
-            {activeStep.data?.imageUrl && (
+            <span className="text-[11px] font-bold text-[#032d60]">
+              External Mockup / Portal Canvas
+            </span>
+            {(activeStep.data?.contentType || 'image') === 'image' && activeStep.data?.imageUrl && (
               <button
                 type="button"
                 onClick={() => onUpdateField('imageUrl', '')}
@@ -1133,13 +1153,42 @@ export default function FieldsTab({
             )}
           </div>
           <div className="p-3 space-y-3">
+            {/* Content Type Switcher: Image vs Custom HTML */}
+            <div>
+              <label className="block text-[11px] font-semibold text-[#334155] mb-1">
+                Tipe Konten
+              </label>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { id: 'image', label: 'Image / Upload' },
+                  { id: 'html', label: 'Custom HTML' }
+                ].map((opt) => {
+                  const active = (activeStep.data?.contentType || 'image') === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onUpdateField('contentType', opt.id)}
+                      className={`py-1.5 rounded-md text-[11px] font-semibold border cursor-pointer transition ${
+                        active
+                          ? 'bg-[#032d60] text-white border-[#032d60]'
+                          : 'bg-white text-[#334155] border-[#cbd5e1] hover:bg-slate-50'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div>
               <label className="block text-[11px] font-semibold text-[#334155] mb-1">
                 Tampilan Halaman
               </label>
               <div className="grid grid-cols-2 gap-1.5">
                 {[
-                  { id: 'full', label: 'Full Image' },
+                  { id: 'full', label: 'Full Page (External)' },
                   { id: 'salesforce', label: 'Inside Salesforce' }
                 ].map((opt) => {
                   const active = (activeStep.data?.displayMode || 'full') === opt.id;
@@ -1161,7 +1210,7 @@ export default function FieldsTab({
               </div>
               <p className="text-[10px] text-[#64748b] mt-1 leading-snug">
                 {(activeStep.data?.displayMode || 'full') === 'full'
-                  ? 'Full Image tampil tanpa header & tab Salesforce.'
+                  ? 'Full Page tampil tanpa header & tab Salesforce (ideal untuk External Portal / Web-to-Lead).'
                   : 'Tampil di dalam frame Salesforce dengan tab pilihan Anda.'}
               </p>
             </div>
@@ -1178,6 +1227,7 @@ export default function FieldsTab({
                     className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded-md px-2.5 py-1.5 text-xs text-[#0f172a] outline-none"
                   >
                     <option value="Home">Home (Existing)</option>
+                    <option value="Leads">Leads (Existing)</option>
                     <option value="Accounts">Accounts (Existing)</option>
                     <option value="Contacts">Contacts (Existing)</option>
                     <option value="Opportunities">Opportunities (Existing)</option>
@@ -1192,7 +1242,7 @@ export default function FieldsTab({
                     <input
                       type="text"
                       value={activeStep.data?.customTabName || ''}
-                      placeholder="Contoh: WhatsApp, Analytics, Portal"
+                      placeholder="Contoh: Portal, WhatsApp, Analytics"
                       onChange={(e) => onUpdateField('customTabName', e.target.value)}
                       className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded-md px-2.5 py-1.5 text-xs text-[#0f172a] outline-none"
                     />
@@ -1201,40 +1251,87 @@ export default function FieldsTab({
               </div>
             )}
 
-            <input
-              ref={imageUploadRef}
-              type="file"
-              accept="image/*"
-              onChange={onImageUpload}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => imageUploadRef.current?.click()}
-              className="builder-btn-primary w-full inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold py-2 rounded-md cursor-pointer"
-            >
-              {Icon.upload}
-              <span>Upload Image (PNG / JPG / WebP)</span>
-            </button>
-            <p className="text-[10px] text-[#64748b] leading-snug">
-              Gambar otomatis di-embed langsung ke file Single HTML (aman dipakai presentasi offline).
-            </p>
-            <div>
-              <label className="block text-[11px] font-semibold text-[#334155] mb-1">
-                Atau Tempel Image URL
-              </label>
-              <input
-                type="text"
-                value={
-                  (activeStep.data?.imageUrl || '').startsWith('data:')
-                    ? ''
-                    : activeStep.data?.imageUrl || ''
-                }
-                placeholder="https://example.com/mockup.png"
-                onChange={(e) => onUpdateField('imageUrl', e.target.value)}
-                className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded-md px-2.5 py-1.5 text-xs text-[#0f172a] outline-none"
-              />
-            </div>
+            {(activeStep.data?.contentType || 'image') === 'html' ? (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => onUpdateField('htmlContent', WEB_TO_LEAD_HTML_TEMPLATE)}
+                  className="builder-btn-primary w-full inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold py-2 rounded-md cursor-pointer"
+                >
+                  {Icon.code}
+                  <span>Pakai Template Web-to-Lead Portal</span>
+                </button>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-semibold text-[#334155]">
+                      Kode HTML External Portal
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenHtmlEditor({
+                          title: 'External Portal HTML Editor',
+                          showWebToLeadPreset: true,
+                          getValue: () => activeStep.data?.htmlContent || '',
+                          onChange: (next) => onUpdateField('htmlContent', next)
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#032d60] hover:bg-[#0176d3] text-white cursor-pointer transition"
+                    >
+                      {Icon.code}
+                      <span>Open Modal Editor</span>
+                    </button>
+                  </div>
+                  <textarea
+                    rows={8}
+                    value={activeStep.data?.htmlContent || ''}
+                    placeholder="<div>Tempel kode HTML & inline CSS portal Anda di sini...</div>"
+                    onChange={(e) => onUpdateField('htmlContent', e.target.value)}
+                    className="w-full font-mono text-[11px] leading-relaxed bg-[#0f172a] text-[#e2e8f0] border border-[#334155] focus:border-[#38bdf8] rounded-md p-2.5 outline-none resize-y"
+                  />
+                  <p className="text-[10px] text-[#64748b] mt-1 leading-snug">
+                    Tip: Tambahkan atribut <code>data-w2l-submit=&quot;Pesan Toast&quot;</code> pada tombol Submit agar otomatis memunculkan Toast &amp; lanjut ke step berikutnya (mis. halaman Lead).
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <input
+                  ref={imageUploadRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={onImageUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => imageUploadRef.current?.click()}
+                  className="builder-btn-primary w-full inline-flex items-center justify-center gap-1.5 text-white text-xs font-semibold py-2 rounded-md cursor-pointer"
+                >
+                  {Icon.upload}
+                  <span>Upload Image (PNG / JPG / WebP)</span>
+                </button>
+                <p className="text-[10px] text-[#64748b] leading-snug">
+                  Gambar otomatis di-embed langsung ke file Single HTML (aman dipakai presentasi offline).
+                </p>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#334155] mb-1">
+                    Atau Tempel Image URL
+                  </label>
+                  <input
+                    type="text"
+                    value={
+                      (activeStep.data?.imageUrl || '').startsWith('data:')
+                        ? ''
+                        : activeStep.data?.imageUrl || ''
+                    }
+                    placeholder="https://example.com/mockup.png"
+                    onChange={(e) => onUpdateField('imageUrl', e.target.value)}
+                    className="w-full bg-white border border-[#cbd5e1] focus:border-[#0176d3] rounded-md px-2.5 py-1.5 text-xs text-[#0f172a] outline-none"
+                  />
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

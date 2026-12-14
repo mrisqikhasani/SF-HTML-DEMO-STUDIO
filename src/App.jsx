@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import TopBar from './components/builder/TopBar.jsx';
 import LeftSidebar from './components/builder/LeftSidebar.jsx';
 import StageCanvas from './components/builder/StageCanvas.jsx';
+import HtmlEditorModal from './components/builder/HtmlEditorModal.jsx';
 import RightInspector from './components/builder/inspector/RightInspector.jsx';
 import FieldsTab from './components/builder/inspector/FieldsTab.jsx';
 import ComponentsTab from './components/builder/inspector/ComponentsTab.jsx';
@@ -30,10 +31,12 @@ import {
   toRailSteps
 } from './templates/sfTemplate.js';
 import {
+  PROJECTS_STORAGE_KEY,
   STORAGE_KEY,
   clamp,
   createDefaultSteps,
   getActiveStepMeta,
+  loadSavedProjects,
   loadSavedState,
   nextUid
 } from './utils/builderHelpers.js';
@@ -66,6 +69,7 @@ export default function App() {
   const [globalSearchQuery, setGlobalSearchQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [approvalModal, setApprovalModal] = useState(null);
+  const [htmlEditorTarget, setHtmlEditorTarget] = useState(null);
   const [activeSubTabByStep, setActiveSubTabByStep] = useState({});
   const [railOpen, setRailOpen] = useState(true);
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -79,6 +83,11 @@ export default function App() {
   const [zoom, setZoom] = useState(0.85);
   const [collapsedSections, setCollapsedSections] = useState({});
   const [toast, setToast] = useState('');
+  const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
+  const [saveStatus, setSaveStatus] = useState('saved'); // 'saved' | 'saving' | 'unsaved' | 'error'
+  const [lastSavedAt, setLastSavedAt] = useState(() => Date.now());
+  const [savedProjects, setSavedProjects] = useState(() => loadSavedProjects());
+  const hasMountedRef = useRef(false);
 
   const railRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -97,7 +106,7 @@ export default function App() {
   const allNavTabs = useMemo(() => getAllNavTabs(steps), [steps]);
   const isFullImage = isFullImageStep(activeStep);
   const activeSubTabIdx = activeSubTabByStep[safeSelectedIdx] || 0;
-  const isRecordPage = ['account', 'contact', 'opportunity', 'custom'].includes(activeStep?.type);
+  const isRecordPage = ['account', 'contact', 'opportunity', 'lead', 'custom'].includes(activeStep?.type);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -105,8 +114,55 @@ export default function App() {
     toastTimerRef.current = setTimeout(() => setToast(''), 2500);
   };
 
-  // Auto-save to localStorage
+  // Interactive Debounced Auto-Save to localStorage
   useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    if (!autoSaveEnabled) {
+      const t = setTimeout(() => setSaveStatus('unsaved'), 0);
+      return () => clearTimeout(t);
+    }
+    const startTimer = setTimeout(() => setSaveStatus('saving'), 0);
+    const saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            appName,
+            avatarInitials,
+            presenter,
+            tabRoutes,
+            launcherApps,
+            searchItems,
+            notifications,
+            steps
+          })
+        );
+        setLastSavedAt(Date.now());
+        setSaveStatus('saved');
+      } catch {
+        setSaveStatus('error');
+      }
+    }, 450);
+    return () => {
+      clearTimeout(startTimer);
+      clearTimeout(saveTimer);
+    };
+  }, [
+    autoSaveEnabled,
+    appName,
+    avatarInitials,
+    presenter,
+    tabRoutes,
+    launcherApps,
+    searchItems,
+    notifications,
+    steps
+  ]);
+
+  const handleSaveNow = () => {
     try {
       localStorage.setItem(
         STORAGE_KEY,
@@ -121,10 +177,102 @@ export default function App() {
           steps
         })
       );
+      setLastSavedAt(Date.now());
+      setSaveStatus('saved');
+      showToast('Workspace tersimpan otomatis di browser');
     } catch {
-      // ignore storage quota errors
+      setSaveStatus('error');
+      showToast('Browser storage penuh — gunakan Download JSON');
     }
+  };
+
+  // Global Ctrl+S / Cmd+S shortcut
+  useEffect(() => {
+    const onSaveKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              appName,
+              avatarInitials,
+              presenter,
+              tabRoutes,
+              launcherApps,
+              searchItems,
+              notifications,
+              steps
+            })
+          );
+          setLastSavedAt(Date.now());
+          setSaveStatus('saved');
+          setToast('Saved to browser (Ctrl+S)');
+          if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+          toastTimerRef.current = setTimeout(() => setToast(''), 2200);
+        } catch {
+          setSaveStatus('error');
+        }
+      }
+    };
+    window.addEventListener('keydown', onSaveKey);
+    return () => window.removeEventListener('keydown', onSaveKey);
   }, [appName, avatarInitials, presenter, tabRoutes, launcherApps, searchItems, notifications, steps]);
+
+  const handleSaveSnapshot = (name) => {
+    const snapshot = {
+      id: nextUid('proj'),
+      name,
+      savedAt: Date.now(),
+      appName,
+      avatarInitials,
+      presenter,
+      tabRoutes,
+      launcherApps,
+      searchItems,
+      notifications,
+      steps
+    };
+    const next = [snapshot, ...savedProjects.filter((p) => p.name !== name)].slice(0, 15);
+    try {
+      localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(next));
+      setSavedProjects(next);
+      showToast(`Project "${name}" tersimpan`);
+    } catch {
+      showToast('Storage browser penuh — hapus project lama atau Download JSON');
+    }
+  };
+
+  const handleLoadSnapshot = (proj) => {
+    if (!proj || !Array.isArray(proj.steps) || proj.steps.length === 0) return;
+    setAppName(proj.appName || 'Sales');
+    setAvatarInitials(proj.avatarInitials || 'AS');
+    setPresenter({ ...DEFAULT_PRESENTER, ...(proj.presenter || {}) });
+    setTabRoutes(proj.tabRoutes || {});
+    setLauncherApps(
+      Array.isArray(proj.launcherApps) && proj.launcherApps.length
+        ? proj.launcherApps
+        : DEFAULT_LAUNCHER_APPS
+    );
+    setSearchItems(Array.isArray(proj.searchItems) ? proj.searchItems : DEFAULT_SEARCH_ITEMS);
+    setNotifications(
+      Array.isArray(proj.notifications) ? proj.notifications : DEFAULT_NOTIFICATIONS
+    );
+    setSteps(proj.steps);
+    selectStep(0);
+    showToast(`Project "${proj.name}" dimuat`);
+  };
+
+  const handleDeleteSnapshot = (projId) => {
+    const next = savedProjects.filter((p) => p.id !== projId);
+    setSavedProjects(next);
+    try {
+      localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    showToast('Project dihapus');
+  };
 
   // Keyboard navigation in Preview Mode
   useEffect(() => {
@@ -1078,6 +1226,17 @@ export default function App() {
       return;
     }
 
+    const w2lBtn = e.target.closest('[data-w2l-submit]');
+    if (w2lBtn) {
+      e.preventDefault();
+      const msg = w2lBtn.getAttribute('data-w2l-submit') || 'Web-to-Lead submitted!';
+      showToast(msg);
+      if (safeSelectedIdx < steps.length - 1) {
+        selectStep(safeSelectedIdx + 1);
+      }
+      return;
+    }
+
     const actionBtn = e.target.closest('[data-record-action]');
     if (actionBtn) {
       e.preventDefault();
@@ -1193,6 +1352,15 @@ export default function App() {
         fileInputRef={fileInputRef}
         onImportJson={handleImportJson}
         onSaveJson={handleSaveJson}
+        onSaveNow={handleSaveNow}
+        autoSaveEnabled={autoSaveEnabled}
+        onToggleAutoSave={() => setAutoSaveEnabled((v) => !v)}
+        saveStatus={saveStatus}
+        lastSavedAt={lastSavedAt}
+        savedProjects={savedProjects}
+        onSaveSnapshot={handleSaveSnapshot}
+        onLoadSnapshot={handleLoadSnapshot}
+        onDeleteSnapshot={handleDeleteSnapshot}
         onReset={handleReset}
         onExportHtml={handleExportHtml}
       />
@@ -1342,6 +1510,9 @@ export default function App() {
                 onUpdateHomeWidget={updateHomeWidget}
                 onRemoveHomeWidget={removeHomeWidget}
                 onMoveHomeWidget={moveHomeWidget}
+                onOpenHtmlEditor={(cfg) =>
+                  setHtmlEditorTarget({ ...cfg, kind: 'stepHtml', stepIdx: safeSelectedIdx })
+                }
                 onImageUpload={handleImageUpload}
               />
             )}
@@ -1364,6 +1535,9 @@ export default function App() {
                   setDragPayloadType(null);
                   setIsDragOverStage(false);
                 }}
+                onOpenHtmlEditor={(cfg) =>
+                  setHtmlEditorTarget({ ...cfg, kind: 'compHtml' })
+                }
               />
             )}
 
@@ -1416,6 +1590,21 @@ export default function App() {
           </RightInspector>
         )}
       </div>
+
+      {htmlEditorTarget && (
+        <HtmlEditorModal
+          title={htmlEditorTarget.title}
+          value={htmlEditorTarget.getValue()}
+          showWebToLeadPreset={!!htmlEditorTarget.showWebToLeadPreset}
+          onChange={(nextVal) => {
+            htmlEditorTarget.onChange(nextVal);
+            setHtmlEditorTarget((prev) =>
+              prev ? { ...prev, getValue: () => nextVal } : prev
+            );
+          }}
+          onClose={() => setHtmlEditorTarget(null)}
+        />
+      )}
 
       {toast && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#032d60] text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg z-50 border border-white/15">

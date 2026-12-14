@@ -59,6 +59,7 @@ export default function StageCanvas({
     account: { color: '#5867e8', svg: SLDS_ICONS.account },
     contact: { color: '#9602c7', svg: SLDS_ICONS.contact },
     opportunity: { color: '#ff5d2d', svg: SLDS_ICONS.opportunity },
+    lead: { color: '#e5673e', svg: SLDS_ICONS.lead },
     custom: { color: '#06a59a', svg: SLDS_ICONS.custom },
     home: { color: '#0176d3', svg: SLDS_ICONS.home },
     approval: { color: '#50cc7a', svg: SLDS_ICONS.approval }

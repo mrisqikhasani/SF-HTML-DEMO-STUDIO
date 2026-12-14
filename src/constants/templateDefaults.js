@@ -233,7 +233,9 @@ export const TEMPLATE_DEFAULTS = {
     data: {
       title: '',
       subtitle: '',
+      contentType: 'image',
       imageUrl: '',
+      htmlContent: '',
       displayMode: 'full',
       tabTarget: 'Home',
       customTabName: '',
